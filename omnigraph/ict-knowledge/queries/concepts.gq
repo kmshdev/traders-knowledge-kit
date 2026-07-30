@@ -1,0 +1,151 @@
+// TRACE read surface.
+//
+// The graph is a retrieval projection of the governed Markdown wiki. These
+// queries expose exact concept lookup, normalized alias resolution, indexed
+// discovery, taxonomy/chronology filters, provenance, and direct references.
+
+query get_concept($id: String) {
+    match {
+        $c: Concept { id: $id }
+    }
+    return {
+        $c.id,
+        $c.title,
+        $c.definition,
+        $c.confidence,
+        $c.yearIntroduced,
+        $c.yearRefined,
+        $c.tags
+    }
+}
+
+query resolve_alias($normalized: String) {
+    match {
+        $a: Alias { normalized: $normalized }
+        $c hasAlias $a
+    }
+    return { $c.id, $c.title, $c.confidence, $a.label }
+    order { $c.title }
+}
+
+query search_concepts($q: String) {
+    match {
+        $c: Concept
+        search($c.title, $q)
+    }
+    return {
+        $c.id,
+        $c.title,
+        $c.definition,
+        $c.confidence,
+        $c.yearIntroduced
+    }
+    order { $c.title }
+    limit 25
+}
+
+query concept_context($id: String) {
+    match {
+        $c: Concept { id: $id }
+        $document documentsConcept $c
+        $c categorizedIn $category
+    }
+    return {
+        $c.id,
+        $c.title,
+        $c.definition,
+        $c.confidence,
+        $c.yearIntroduced,
+        $c.yearRefined,
+        $category.id,
+        $category.name,
+        $document.path,
+        $document.sha256
+    }
+}
+
+query concepts_by_category($categoryId: String) {
+    match {
+        $category: Category { id: $categoryId }
+        $c categorizedIn $category
+    }
+    return {
+        $c.id,
+        $c.title,
+        $c.confidence,
+        $c.yearIntroduced,
+        $c.yearRefined
+    }
+    order { $c.title }
+}
+
+query concepts_by_confidence($confidence: String) {
+    match {
+        $c: Concept { confidence: $confidence }
+    }
+    return {
+        $c.id,
+        $c.title,
+        $c.confidence,
+        $c.yearIntroduced,
+        $c.yearRefined
+    }
+    order { $c.title }
+}
+
+query concepts_by_year($year: I32) {
+    match {
+        $c: Concept { yearIntroduced: $year }
+    }
+    return {
+        $c.id,
+        $c.title,
+        $c.confidence,
+        $c.yearIntroduced,
+        $c.yearRefined
+    }
+    order { $c.title }
+}
+
+query source_impact($sourceId: String) {
+    match {
+        $source: Source { id: $sourceId }
+        $c citesSource $source
+    }
+    return {
+        $source.id,
+        $source.description,
+        $c.id,
+        $c.title,
+        $c.confidence
+    }
+    order { $c.title }
+}
+
+// ReferencesConcept preserves the direction authored in each concept file.
+// The undirected form retrieves both authored references and inbound mentions
+// without materializing inferred reverse edges.
+query reference_neighbors($id: String) {
+    match {
+        $c: Concept { id: $id }
+        $c <referencesConcept> $neighbor
+    }
+    return {
+        $neighbor.id,
+        $neighbor.title,
+        $neighbor.confidence,
+        $neighbor.yearIntroduced
+    }
+    order { $neighbor.title }
+}
+
+// Projection completeness check: a healthy graph returns zero rows because
+// every governed Concept must be traceable to its source WikiDocument.
+query ontology_quality() {
+    match {
+        $c: Concept
+        not { $_ documentsConcept $c }
+    }
+    return { $c.id, $c.title, $c.confidence }
+    order { $c.title }
+}

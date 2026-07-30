@@ -1,0 +1,77 @@
+// TRACE — source-governed ICT definitional knowledge.
+//
+// Taxonomy, Relations, Assertions, Chronology, and Evidence are projections
+// of the governed Markdown wiki. They are not executable trading rules.
+
+node Concept {
+    id: String @key
+    title: String @index
+    definition: String @index
+    confidence: enum(high, medium, community-attributed, disputed, demo-stage) @index
+    yearIntroduced: I32 @index
+    yearRefined: I32 @index
+    tags: [String]?
+}
+
+node Category {
+    id: String @key
+    name: String? @index
+}
+
+node Alias {
+    id: String @key
+    label: String @index
+    normalized: String @index
+}
+
+node Criterion {
+    id: String @key
+    criterionId: String @index
+    expression: String @index
+}
+
+node TimeframeApplicability {
+    id: String @key
+    kind: enum(specific, all, unknown) @index
+}
+
+node Source {
+    id: String @key
+    description: String?
+    publisher: String? @index
+    year: I32? @index
+}
+
+node WikiDocument {
+    path: String @key
+    sha256: String @index
+}
+
+// Reserved until current source evidence supports structurally complete
+// attribution. The initial projection intentionally seeds no Actor or Claim.
+node Actor {
+    id: String @key
+    name: String @index
+    kind: enum(publisher, explainer, editorial, other) @index
+}
+
+node Claim {
+    id: String @key
+    statement: String
+    confidence: enum(high, medium, community-attributed, disputed, demo-stage)?
+    year: I32?
+    locator: String?
+}
+
+edge DocumentsConcept: WikiDocument -> Concept
+edge CategorizedIn: Concept -> Category
+edge HasAlias: Concept -> Alias
+edge HasCriterion: Concept -> Criterion
+edge AppliesAt: Concept -> TimeframeApplicability
+edge CitesSource: Concept -> Source
+edge ReferencesConcept: Concept -> Concept
+
+edge ClaimAboutConcept: Claim -> Concept
+edge ClaimSupportedBySource: Claim -> Source
+edge ClaimAssertedByActor: Claim -> Actor
+edge ClaimRecordedInDocument: Claim -> WikiDocument

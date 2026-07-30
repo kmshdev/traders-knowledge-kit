@@ -1,0 +1,13 @@
+{
+  "name": "@kmsh/ict-knowledge-omnigraph",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "research:metric": "node research/metric.mjs",
+    "seed:review": "node tools/seed-review.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

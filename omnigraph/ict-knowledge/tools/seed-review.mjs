@@ -1,3 +1,7 @@
+import { writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { buildProjection } from "./projection.mjs";
 
 function countTypes(items) {
@@ -175,4 +179,71 @@ export function renderSeedReview(review) {
     "",
   ];
   return `${lines.join("\n")}\n`;
+}
+
+function parseArguments(argv) {
+  const toolsDir = dirname(fileURLToPath(import.meta.url));
+  const options = {
+    repoRoot: resolve(toolsDir, "..", "..", ".."),
+    output: resolve(toolsDir, "..", "seed.md"),
+    json: false,
+  };
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index];
+    if (argument === "--repo") {
+      options.repoRoot = resolve(argv[++index]);
+    } else if (argument === "--output") {
+      options.output = resolve(argv[++index]);
+    } else if (argument === "--json") {
+      options.json = true;
+    } else {
+      throw new Error(`unknown argument: ${argument}`);
+    }
+  }
+  return options;
+}
+
+export function runSeedReview(options) {
+  const review = buildSeedReview(options.repoRoot);
+  const markdown = renderSeedReview(review);
+  writeFileSync(options.output, markdown, "utf8");
+  return {
+    ok: true,
+    output: options.output,
+    nodes: Object.values(review.counts.nodes).reduce(
+      (total, count) => total + count,
+      0,
+    ),
+    edges: Object.values(review.counts.edges).reduce(
+      (total, count) => total + count,
+      0,
+    ),
+  };
+}
+
+const isMain =
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isMain) {
+  try {
+    const options = parseArguments(process.argv.slice(2));
+    const result = runSeedReview(options);
+    if (options.json) {
+      console.log(JSON.stringify(result));
+    } else {
+      console.log(
+        `Wrote TRACE seed review to ${result.output} (${result.nodes} nodes, ${result.edges} edges)`,
+      );
+    }
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        ok: false,
+        error: error.message,
+        issues: error.issues ?? [],
+      }),
+    );
+    process.exitCode = 1;
+  }
 }

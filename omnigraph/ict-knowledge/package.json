@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "research:metric": "node research/metric.mjs",
+    "research:seed-metric": "node research/seed-metric.mjs",
     "seed:review": "node tools/seed-review.mjs"
   },
   "engines": {

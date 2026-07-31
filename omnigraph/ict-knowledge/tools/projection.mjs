@@ -1,6 +1,14 @@
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
+
+const CONFIDENCE_LEVELS = new Set([
+  "high",
+  "medium",
+  "community-attributed",
+  "disputed",
+  "demo-stage",
+]);
 
 function sortedUnique(values) {
   return [...new Set(values.filter(Boolean))].sort((left, right) =>
@@ -79,7 +87,135 @@ function addEdge(edges, type, from, to, data = {}) {
   edges.set(`${type}|${from}|${to}`, { type, from, to, data });
 }
 
+function issue(code, path, message) {
+  return { code, path, message };
+}
+
+function validYear(value) {
+  return typeof value === "string" && /^\d{4}$/.test(value);
+}
+
+export class CorpusValidationError extends Error {
+  constructor(issues) {
+    super(
+      `TRACE corpus validation failed with ${issues.length} issue${issues.length === 1 ? "" : "s"}`,
+    );
+    this.name = "CorpusValidationError";
+    this.issues = issues;
+  }
+}
+
+export function validateCorpus(repoRoot) {
+  const issues = [];
+  const concepts = [];
+  const conceptIds = new Map();
+
+  for (const file of conceptFiles(repoRoot)) {
+    const path = relative(repoRoot, file).replaceAll("\\", "/");
+    const text = readFileSync(file, "utf8");
+    let json;
+    try {
+      json = machineJson(text, file);
+    } catch (error) {
+      issues.push(issue("INVALID_MACHINE_JSON", path, error.message));
+      continue;
+    }
+
+    const filenameId = basename(file, ".md");
+    if (typeof json.id !== "string" || json.id.length === 0) {
+      issues.push(
+        issue(
+          "MISSING_CONCEPT_ID",
+          path,
+          "machine-readable JSON requires a non-empty id",
+        ),
+      );
+    } else {
+      if (json.id !== filenameId) {
+        issues.push(
+          issue(
+            "FILENAME_ID_MISMATCH",
+            path,
+            `concept id '${json.id}' does not match filename '${filenameId}'`,
+          ),
+        );
+      }
+      if (conceptIds.has(json.id)) {
+        issues.push(
+          issue(
+            "DUPLICATE_NODE_KEY",
+            path,
+            `concept id '${json.id}' is also declared by ${conceptIds.get(json.id)}`,
+          ),
+        );
+      } else {
+        conceptIds.set(json.id, path);
+      }
+    }
+
+    if (!CONFIDENCE_LEVELS.has(json.confidence)) {
+      issues.push(
+        issue(
+          "INVALID_CONFIDENCE",
+          path,
+          `unsupported confidence '${String(json.confidence)}'`,
+        ),
+      );
+    }
+    for (const [field, value] of [
+      ["year_introduced", json.year_introduced],
+      ["year_refined", json.year_refined],
+    ]) {
+      if (!validYear(value)) {
+        issues.push(
+          issue(
+            "INVALID_YEAR",
+            path,
+            `${field} must be a four-digit string, got '${String(value)}'`,
+          ),
+        );
+      }
+    }
+
+    const related = (json.related ?? []).map(String);
+    const relatedSeen = new Set();
+    for (const target of related) {
+      if (relatedSeen.has(target)) {
+        issues.push(
+          issue(
+            "DUPLICATE_UNIQUE_EDGE",
+            path,
+            `ReferencesConcept edge '${json.id}' -> '${target}' is duplicated`,
+          ),
+        );
+      }
+      relatedSeen.add(target);
+    }
+
+    concepts.push({ path, json });
+  }
+
+  issues.sort(
+    (left, right) =>
+      left.path.localeCompare(right.path) ||
+      left.code.localeCompare(right.code) ||
+      left.message.localeCompare(right.message),
+  );
+
+  return {
+    ok: issues.length === 0,
+    issues,
+    corpus: {
+      concepts,
+      sourceIds: sourceIds(repoRoot),
+    },
+  };
+}
+
 export function buildProjection(repoRoot) {
+  const validation = validateCorpus(repoRoot);
+  if (!validation.ok) throw new CorpusValidationError(validation.issues);
+
   const nodes = new Map();
   const edges = new Map();
 

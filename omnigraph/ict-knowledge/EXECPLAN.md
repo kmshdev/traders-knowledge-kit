@@ -19,10 +19,10 @@ The visible proof is an end-to-end local flow: generate a reviewed JSONL seed fr
 - [x] (2026-07-31) Verified Railway CLI 5.30.1 authentication, created and linked the empty `ict-knowledge` project in the sole `My Projects` workspace, and confirmed that it has no services or buckets.
 - [x] (2026-07-31) Inspected the current Railway cookbook at commit `7978b30199c8172b5fba612aef3c5b42f15f5e72` and identified its cluster-only server command mismatch before copying deployment files.
 - [x] (2026-07-31) Researched current Cloudflare Workers cache, Access service-token, Argo Smart Routing, API Shield, and R2 contracts from official docs and recorded the product boundary in `setup-notes.md`.
-- [ ] Confirm the `autoresearch` goal, exact numeric metric, scope, constraints, experiment budget, and simplicity policy before creating its branch or baseline.
-- [ ] Author and lint the custom `.pg` schema and stored `.gq` query surface.
-- [ ] Implement deterministic Markdown-plus-JSON projection generation and its validation tests.
-- [ ] Present the generated `seed.md` inventory and sample records for the bootstrap seed review gate.
+- [x] (2026-07-31) Completed the first eight-experiment `autoresearch` batch from a 0 baseline to 1000/1000, retaining the source-faithful TRACE projection, schema, query surface, and cluster contract.
+- [x] (2026-07-31) Authored and linted the custom `.pg` schema and ten stored `.gq` queries; `omnigraph cluster validate` reports no diagnostics.
+- [x] (2026-07-31) Completed the second eight-experiment `autoresearch` batch from 10/1000 to 1000/1000, adding structured corpus validation, negative-fixture rejection, deterministic seed-review rendering, a CLI, and four Node tests.
+- [x] (2026-07-31) Generated `seed.md` for the bootstrap review gate: 1,835 nodes, 4,666 edges, 15 normalized alias-collision groups, and no `seed.jsonl`.
 - [ ] After seed approval, generate `seed.jsonl`, converge the local cluster, load the data, and start the server.
 - [ ] Add the Node 22+ TypeScript SDK layer and MCP configuration using npm package version 0.8.0.
 - [ ] Prepare and validate cluster-correct Railway artifacts using the cookbook directory shape, then provision a same-region Singapore bucket and single server service.
@@ -43,6 +43,9 @@ The visible proof is an end-to-end local flow: generate a reviewed JSONL seed fr
 
 - Observation: aliases cannot be globally unique and cannot be loaded from JSON alone.
   Evidence: the corpus has 577 aliases, 12 normalized-label collisions, and 116 pages with human-authored aliases absent from their machine-readable JSON aliases.
+
+- Observation: the deterministic union of Markdown and machine-readable aliases produces 724 concept-scoped Alias nodes and 15 normalized cross-concept collision groups; one group is a likely extraction artifact.
+  Evidence: `seed.md` groups the literal top-matter value `none (disambiguation page)` across ten disambiguation pages. The Batch 2 metric intentionally preserved the accepted TRACE projection, so correcting this requires a reviewed alias-hygiene change rather than silently altering the seed proposal.
 
 - Observation: the current `related[]` data is navigational rather than a normalized semantic ontology.
   Evidence: 1,508 directed links contain only 436 reciprocal pairs and combine variants, prerequisites, contrasts, refinements, and thematic neighbors.
@@ -99,7 +102,7 @@ The visible proof is an end-to-end local flow: generate a reviewed JSONL seed fr
 
 ## Outcomes & Retrospective
 
-The research/bootstrap-design milestone is complete. TRACE is confirmed, the empty Railway project exists, and the Railway/Cloudflare deployment boundaries are documented. No schema has been applied, no graph data has been loaded, no server has been started, and no Railway service or bucket has been provisioned. Schema experimentation is paused only for the named `autoresearch` setup confirmation; the later JSONL/load pause remains required by the bootstrap seed review gate.
+The research/bootstrap-design and seed-review preparation milestones are complete. TRACE is confirmed, both bounded `autoresearch` batches reached their fixed 1000-point ceilings, the empty Railway project exists, and the Railway/Cloudflare deployment boundaries are documented. `seed.md` is generated for review, but the `none (disambiguation page)` pseudo-alias requires an explicit accept-or-correct decision. No `seed.jsonl` exists, no schema has been applied, no graph data has been loaded, no server has been started, and no Railway service or bucket has been provisioned.
 
 ## Context and Orientation
 
@@ -316,6 +319,8 @@ The SDK client is constructed with:
 
 The MCP server uses the npm binary or `createOmnigraphMcpServer` with the same base URL, graph ID, optional token, and default branch. Schema mutation remains outside the SDK/MCP surface and goes through `omnigraph cluster plan` followed by `omnigraph cluster apply`.
 
-Revision note (2026-07-30): created the initial self-contained plan after repository, cookbook, DeepWiki, npm, and TypeScript SDK research. Implementation is paused at the custom-domain Phase 4 confirmation gate required by the named bootstrap skill.
+Revision note (2026-07-30): created the initial self-contained plan after repository, cookbook, DeepWiki, npm, and TypeScript SDK research.
+
+Revision note (2026-07-31): recorded the retained TRACE framework batch and seed-readiness batch, both at 1000/1000; generated the review-only `seed.md`; and kept JSONL generation paused at the bootstrap review gate.
 
 Revision note (2026-07-31): recorded the confirmed TRACE framework, inserted the required `autoresearch` setup gate, created the empty Railway project, corrected the deployment design to the pinned server's cluster-only contract, and added the evidence-bounded Cloudflare edge plan.

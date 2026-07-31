@@ -113,3 +113,66 @@ export function buildSeedReview(repoRoot) {
     samples: representativeSamples(projection),
   };
 }
+
+function escapeCell(value) {
+  return String(value).replaceAll("|", "\\|").replaceAll("\n", " ");
+}
+
+function inventoryTable(counts) {
+  return [
+    "| Type | Records |",
+    "|---|---:|",
+    ...Object.entries(counts).map(
+      ([type, count]) => `| ${escapeCell(type)} | ${count} |`,
+    ),
+  ];
+}
+
+export function renderSeedReview(review) {
+  const lines = [
+    "# TRACE Seed Review",
+    "",
+    "> Review artifact only. Markdown remains authoritative; no graph data has been loaded.",
+    "",
+    `- **Framework:** ${review.framework}`,
+    `- **Authority:** ${review.authority}`,
+    "",
+    "## Node inventory",
+    "",
+    ...inventoryTable(review.counts.nodes),
+    "",
+    "## Edge inventory",
+    "",
+    ...inventoryTable(review.counts.edges),
+    "",
+    "## Confidence distribution",
+    "",
+    ...inventoryTable(review.confidenceCounts),
+    "",
+    "## Source coverage",
+    "",
+    `- Registered sources: **${review.sourceCoverage.registeredSources}**`,
+    `- Cited sources: **${review.sourceCoverage.citedSources}**`,
+    `- Uncited sources: **${review.sourceCoverage.uncitedSources}**`,
+    `- Concepts with sources: **${review.sourceCoverage.conceptsWithSources}**`,
+    `- Concepts without sources: **${review.sourceCoverage.conceptsWithoutSources}**`,
+    "",
+    "## Representative records",
+    "",
+    ...Object.entries(review.samples).map(
+      ([confidence, conceptId]) =>
+        `- **${escapeCell(confidence)}:** \`${escapeCell(conceptId)}\``,
+    ),
+    "",
+    "## Alias collisions",
+    "",
+    "| Normalized alias | Concept IDs | Authored labels |",
+    "|---|---|---|",
+    ...review.aliasCollisions.map(
+      (collision) =>
+        `| ${escapeCell(collision.normalized)} | ${collision.conceptIds.map((id) => `\`${escapeCell(id)}\``).join(", ")} | ${collision.labels.map(escapeCell).join(", ")} |`,
+    ),
+    "",
+  ];
+  return `${lines.join("\n")}\n`;
+}

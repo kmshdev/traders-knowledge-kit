@@ -195,6 +195,34 @@ export function validateCorpus(repoRoot) {
     concepts.push({ path, json });
   }
 
+  const knownConceptIds = new Set(conceptIds.keys());
+  const registeredSourceIds = sourceIds(repoRoot);
+  const knownSourceIds = new Set(registeredSourceIds);
+  for (const concept of concepts) {
+    for (const target of (concept.json.related ?? []).map(String)) {
+      if (!knownConceptIds.has(target)) {
+        issues.push(
+          issue(
+            "UNKNOWN_RELATED_CONCEPT",
+            concept.path,
+            `related concept '${target}' is not declared by the corpus`,
+          ),
+        );
+      }
+    }
+    for (const sourceId of (concept.json.sources ?? []).map(String)) {
+      if (!knownSourceIds.has(sourceId)) {
+        issues.push(
+          issue(
+            "UNKNOWN_SOURCE_ID",
+            concept.path,
+            `source '${sourceId}' is not registered in SOURCES.md`,
+          ),
+        );
+      }
+    }
+  }
+
   issues.sort(
     (left, right) =>
       left.path.localeCompare(right.path) ||
@@ -207,7 +235,7 @@ export function validateCorpus(repoRoot) {
     issues,
     corpus: {
       concepts,
-      sourceIds: sourceIds(repoRoot),
+      sourceIds: registeredSourceIds,
     },
   };
 }

@@ -6,7 +6,8 @@
   "scripts": {
     "research:metric": "node research/metric.mjs",
     "research:seed-metric": "node research/seed-metric.mjs",
-    "seed:review": "node tools/seed-review.mjs"
+    "seed:review": "node tools/seed-review.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "engines": {
     "node": ">=22"

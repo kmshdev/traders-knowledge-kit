@@ -53,6 +53,51 @@ function confidenceCounts(projection) {
   );
 }
 
+function sourceCoverage(projection) {
+  const registeredSources = new Set(
+    projection.nodes
+      .filter((node) => node.type === "Source")
+      .map((node) => node.key),
+  );
+  const citationEdges = projection.edges.filter(
+    (edge) => edge.type === "CitesSource",
+  );
+  const citedSources = new Set(citationEdges.map((edge) => edge.to));
+  const conceptsWithSources = new Set(citationEdges.map((edge) => edge.from));
+  const conceptIds = projection.nodes
+    .filter((node) => node.type === "Concept")
+    .map((node) => node.key);
+
+  return {
+    registeredSources: registeredSources.size,
+    citedSources: citedSources.size,
+    uncitedSources: [...registeredSources].filter(
+      (sourceId) => !citedSources.has(sourceId),
+    ).length,
+    conceptsWithSources: conceptsWithSources.size,
+    conceptsWithoutSources: conceptIds.filter(
+      (conceptId) => !conceptsWithSources.has(conceptId),
+    ).length,
+  };
+}
+
+function representativeSamples(projection) {
+  const concepts = projection.nodes
+    .filter((node) => node.type === "Concept")
+    .sort((left, right) => left.key.localeCompare(right.key));
+  const samples = {};
+  for (const confidence of [
+    "high",
+    "community-attributed",
+    "demo-stage",
+  ]) {
+    samples[confidence] =
+      concepts.find((concept) => concept.data.confidence === confidence)?.key ??
+      null;
+  }
+  return samples;
+}
+
 export function buildSeedReview(repoRoot) {
   const projection = buildProjection(repoRoot);
   return {
@@ -64,5 +109,7 @@ export function buildSeedReview(repoRoot) {
     },
     aliasCollisions: aliasCollisions(projection),
     confidenceCounts: confidenceCounts(projection),
+    sourceCoverage: sourceCoverage(projection),
+    samples: representativeSamples(projection),
   };
 }

@@ -25,6 +25,16 @@ function normalizeAlias(value) {
     .replace(/\s+/g, " ");
 }
 
+function isHumanAliasSentinel(value) {
+  const normalized = value.trim().toLowerCase();
+  return (
+    /^(?:none|n\/a)(?:\s*\([^)]*\))?$/.test(normalized) ||
+    normalized === "—" ||
+    normalized === "–" ||
+    normalized === "-"
+  );
+}
+
 function sha256(value) {
   return createHash("sha256").update(value).digest("hex");
 }
@@ -255,7 +265,7 @@ export function buildProjection(repoRoot) {
     const humanAliases = topMatter(text, "Aliases")
       .split(",")
       .map((value) => value.trim())
-      .filter((value) => value && !/^(none|n\/a|—|-)$/.test(value.toLowerCase()));
+      .filter((value) => value && !isHumanAliasSentinel(value));
     const aliases = sortedUnique([
       ...humanAliases,
       ...(Array.isArray(json.aliases) ? json.aliases : []),

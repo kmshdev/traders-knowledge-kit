@@ -23,6 +23,7 @@ The visible proof is an end-to-end local flow: generate a reviewed JSONL seed fr
 - [x] (2026-07-31) Authored and linted the custom `.pg` schema and ten stored `.gq` queries; `omnigraph cluster validate` reports no diagnostics.
 - [x] (2026-07-31) Completed the second eight-experiment `autoresearch` batch from 10/1000 to 1000/1000, adding structured corpus validation, negative-fixture rejection, deterministic seed-review rendering, a CLI, and four Node tests.
 - [x] (2026-07-31) Generated `seed.md` for the bootstrap review gate: 1,835 nodes, 4,666 edges, 15 normalized alias-collision groups, and no `seed.jsonl`.
+- [x] (2026-08-04) Completed the approved alias-hygiene assessment on branch `omnigraph/trace-alias-hygiene-aug04`: Markdown `none`/`n/a` sentinels are excluded at the projection boundary, machine-readable aliases remain untouched, the regenerated review contains 1,824 nodes, 4,655 edges, 713 aliases, and 14 collision groups, and the focused gate scores 1000/1000.
 - [ ] After seed approval, generate `seed.jsonl`, converge the local cluster, load the data, and start the server.
 - [ ] Add the Node 22+ TypeScript SDK layer and MCP configuration using npm package version 0.8.0.
 - [ ] Prepare and validate cluster-correct Railway artifacts using the cookbook directory shape, then provision a same-region Singapore bucket and single server service.
@@ -44,8 +45,8 @@ The visible proof is an end-to-end local flow: generate a reviewed JSONL seed fr
 - Observation: aliases cannot be globally unique and cannot be loaded from JSON alone.
   Evidence: the corpus has 577 aliases, 12 normalized-label collisions, and 116 pages with human-authored aliases absent from their machine-readable JSON aliases.
 
-- Observation: the deterministic union of Markdown and machine-readable aliases produces 724 concept-scoped Alias nodes and 15 normalized cross-concept collision groups; one group is a likely extraction artifact.
-  Evidence: `seed.md` groups the literal top-matter value `none (disambiguation page)` across ten disambiguation pages. The Batch 2 metric intentionally preserved the accepted TRACE projection, so correcting this requires a reviewed alias-hygiene change rather than silently altering the seed proposal.
+- Observation: the original deterministic union of Markdown and machine-readable aliases produced 724 concept-scoped Alias nodes and 15 normalized cross-concept collision groups; 11 records were extraction artifacts.
+  Evidence: ten pages use the literal top-matter value `none (disambiguation page)`, while `mss-vs-choch.md` uses `none (this is a disambiguation page)`. The focused correction removes all 11 only from Markdown projection input, producing 713 aliases and 14 real collision groups.
 
 - Observation: the current `related[]` data is navigational rather than a normalized semantic ontology.
   Evidence: 1,508 directed links contain only 436 reciprocal pairs and combine variants, prerequisites, contrasts, refinements, and thematic neighbors.
@@ -80,6 +81,10 @@ The visible proof is an end-to-end local flow: generate a reviewed JSONL seed fr
   Rationale: normalized alias collisions are real and a resolver must return all candidates instead of silently choosing one.
   Date/Author: 2026-07-30 / Codex.
 
+- Decision: Treat `none`, `n/a`, and those values with a parenthetical editor note as absent only in human-authored Markdown alias top matter; do not apply this filter to machine-readable JSON aliases.
+  Rationale: the Markdown values are editorial sentinels, not domain aliases, while filtering the machine-readable surface would silently discard explicit source data and blur the authority boundary.
+  Date/Author: 2026-08-04 / Codex and user.
+
 - Decision: Treat `all` and `unknown` as applicability states, not ordinary timeframe codes.
   Rationale: `all` means universal applicability and `unknown` means absent knowledge; conflating either with a concrete timeframe creates false equivalence.
   Date/Author: 2026-07-30 / Codex.
@@ -102,7 +107,7 @@ The visible proof is an end-to-end local flow: generate a reviewed JSONL seed fr
 
 ## Outcomes & Retrospective
 
-The research/bootstrap-design and seed-review preparation milestones are complete. TRACE is confirmed, both bounded `autoresearch` batches reached their fixed 1000-point ceilings, the empty Railway project exists, and the Railway/Cloudflare deployment boundaries are documented. `seed.md` is generated for review, but the `none (disambiguation page)` pseudo-alias requires an explicit accept-or-correct decision. No `seed.jsonl` exists, no schema has been applied, no graph data has been loaded, no server has been started, and no Railway service or bucket has been provisioned.
+The research/bootstrap-design and seed-review preparation milestones are complete. TRACE is confirmed, both bounded `autoresearch` batches reached their fixed 1000-point ceilings, the focused alias-hygiene gate also reached 1000/1000, the empty Railway project exists, and the Railway/Cloudflare deployment boundaries are documented. The corrected `seed.md` is generated for review with 1,824 nodes, 4,655 edges, 713 concept-scoped aliases, and 14 real collision groups. The canonical wiki and historical research metrics remain unchanged. No `seed.jsonl` exists, no schema has been applied, no graph data has been loaded, no server has been started, and no Railway service or bucket has been provisioned.
 
 ## Context and Orientation
 

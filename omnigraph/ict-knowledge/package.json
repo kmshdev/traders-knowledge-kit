@@ -6,6 +6,7 @@
   "scripts": {
     "research:metric": "node research/metric.mjs",
     "research:seed-metric": "node research/seed-metric.mjs",
+    "research:alias-hygiene": "node research/alias-hygiene.mjs",
     "seed:review": "node tools/seed-review.mjs",
     "test": "node --test tests/*.test.mjs"
   },

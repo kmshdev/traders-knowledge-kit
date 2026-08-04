@@ -24,7 +24,7 @@ The visible proof is an end-to-end local flow: generate a reviewed JSONL seed fr
 - [x] (2026-07-31) Completed the second eight-experiment `autoresearch` batch from 10/1000 to 1000/1000, adding structured corpus validation, negative-fixture rejection, deterministic seed-review rendering, a CLI, and four Node tests.
 - [x] (2026-07-31) Generated `seed.md` for the bootstrap review gate: 1,835 nodes, 4,666 edges, 15 normalized alias-collision groups, and no `seed.jsonl`.
 - [x] (2026-08-04) Completed the approved alias-hygiene assessment on branch `omnigraph/trace-alias-hygiene-aug04`: Markdown `none`/`n/a` sentinels are excluded at the projection boundary, machine-readable aliases remain untouched, the regenerated review contains 1,824 nodes, 4,655 edges, 713 aliases, and 14 collision groups, and the focused gate scores 1000/1000.
-- [ ] After seed approval, generate `seed.jsonl`, converge the local cluster, load the data, and start the server.
+- [x] (2026-08-04) After seed approval, generated deterministic `seed.jsonl` (6,479 records; SHA-256 `4ffeabaa9850d859207c55e4959318a2afb4b359c69ba75e14ab26b34a633a9c`), converged all 13 local cluster resources, loaded and verified the seed on `seed-review-20260804`, fast-forwarded it to `main`, deleted the review branch, materialized seven evidence-backed edge indexes with `optimize`, and started the policy-enforced local server on `127.0.0.1:8080`.
 - [ ] Add the Node 22+ TypeScript SDK layer and MCP configuration using npm package version 0.8.0.
 - [ ] Prepare and validate cluster-correct Railway artifacts using the cookbook directory shape, then provision a same-region Singapore bucket and single server service.
 - [ ] Deploy only after the schema and stored queries pass local acceptance; observe a terminal Railway `SUCCESS` and then verify health and graph-scoped reads.
@@ -63,6 +63,15 @@ The visible proof is an end-to-end local flow: generate a reviewed JSONL seed fr
 - Observation: R2 implements the conditional S3 object writes Omnigraph requires in principle, but compatibility is not proved by either project.
   Evidence: current R2 S3 compatibility documents `If-Match` and `If-None-Match` on `PutObject`; Omnigraph uses `PutMode::Create` and ETag-conditioned `PutMode::Update`. No Omnigraph R2 fixture or cookbook deployment was found.
 
+- Observation: offline schema/query validation in Omnigraph 0.8.1 does not reject a declared `id: String @key`, but graph creation injects its own physical `id` field and then fails with a duplicate-field Lance schema error.
+  Evidence: the first local `cluster apply` failed before applying any resource. Replacing declared `id` keys with semantic keys (`slug`, `sourceId`, `aliasKey`, `criterionKey`, `code`, `actorId`, and `claimId`) linted cleanly and allowed all 13 resources to converge. The incomplete derived root was preserved at `/tmp/ict-omnigraph-recovery.Jml5rz/ict-knowledge.omni` before recovery.
+
+- Observation: data-plane commands in the installed 0.8.1 CLI reject `--cluster` even though their help lists the option.
+  Evidence: `branch list --cluster ... --graph ...` returned a plane-resolution error; explicitly addressing the derived graph with `--store file:///Users/kmsh/Work/traders-knowledge-kit/omnigraph/ict-knowledge/graphs/ict-knowledge.omni` succeeded for branch, load, snapshot, commit, and query operations.
+
+- Observation: `@index` records logical index intent but neither schema apply nor load creates physical indexes inline.
+  Evidence: live stored-query probes emitted full-edge-scan warnings after the index schema migration. Current upstream index and maintenance documentation identifies `omnigraph optimize` as the operator-facing reconciler; after `optimize`, the same probes opened BTREE indexes and emitted no fallback warnings. The installed 0.8.1 optimize run reported no pending indexes.
+
 ## Decision Log
 
 - Decision: Use TRACE—Taxonomy, Relations, Assertions, Chronology, Evidence—as the custom source-governed concept framework.
@@ -84,6 +93,14 @@ The visible proof is an end-to-end local flow: generate a reviewed JSONL seed fr
 - Decision: Treat `none`, `n/a`, and those values with a parenthetical editor note as absent only in human-authored Markdown alias top matter; do not apply this filter to machine-readable JSON aliases.
   Rationale: the Markdown values are editorial sentinels, not domain aliases, while filtering the machine-readable surface would silently discard explicit source data and blur the authority boundary.
   Date/Author: 2026-08-04 / Codex and user.
+
+- Decision: Keep Omnigraph's injected `id` as the physical JSONL identifier and declare a separate semantic `@key` for every TRACE node type.
+  Rationale: semantic keys satisfy Omnigraph's identity guidance and merge semantics while avoiding the runtime duplicate-`id` failure; stored queries alias semantic keys back to `id` at the API boundary for consumer stability.
+  Date/Author: 2026-08-04 / Codex.
+
+- Decision: Index only the edge directions exercised by current TRACE stored-query hot paths, then run `omnigraph optimize` after schema application and bulk loads.
+  Rationale: runtime evidence identified seven missing BTREE indexes across `HasAlias`, `DocumentsConcept`, `CategorizedIn`, `CitesSource`, and `ReferencesConcept`; targeted indexes remove those fallback scans without imposing index cost on unused edge directions.
+  Date/Author: 2026-08-04 / Codex.
 
 - Decision: Treat `all` and `unknown` as applicability states, not ordinary timeframe codes.
   Rationale: `all` means universal applicability and `unknown` means absent knowledge; conflating either with a concrete timeframe creates false equivalence.
@@ -107,7 +124,7 @@ The visible proof is an end-to-end local flow: generate a reviewed JSONL seed fr
 
 ## Outcomes & Retrospective
 
-The research/bootstrap-design and seed-review preparation milestones are complete. TRACE is confirmed, both bounded `autoresearch` batches reached their fixed 1000-point ceilings, the focused alias-hygiene gate also reached 1000/1000, the empty Railway project exists, and the Railway/Cloudflare deployment boundaries are documented. The corrected `seed.md` is generated for review with 1,824 nodes, 4,655 edges, 713 concept-scoped aliases, and 14 real collision groups. The canonical wiki and historical research metrics remain unchanged. No `seed.jsonl` exists, no schema has been applied, no graph data has been loaded, no server has been started, and no Railway service or bucket has been provisioned.
+The local Omnigraph bootstrap is complete. TRACE is confirmed, both bounded `autoresearch` batches reached their fixed 1000-point ceilings, and the focused alias-hygiene gate also reached 1000/1000. The approved `seed.md` and deterministic `seed.jsonl` represent 1,824 nodes, 4,655 edges, 713 concept-scoped aliases, and 14 real collision groups. All 13 declared cluster resources are applied with matching schema digest, `main` contains the verified seed merge commit `01KZ50R49AE9FQ4SBPKET2T5JG`, its current post-maintenance lineage head is `01KZ51164Q2NS31XT1Z699HGQM`, only `main` remains, and the policy-enforced server is running on `127.0.0.1:8080`. HTTP checks returned FVG correctly, preserved CRT as `community-attributed` and Zircon as `demo-stage`, found zero ontology-quality gaps, and exercised BTREE indexes without traversal fallback warnings. The canonical wiki remains unchanged. The Railway project is still empty; no Railway service, bucket, deployment, or Cloudflare resource has been provisioned.
 
 ## Context and Orientation
 
@@ -183,35 +200,57 @@ After explicit seed approval, generate JSONL and validate duplicate keys:
     npm --prefix omnigraph/ict-knowledge run seed
     npm --prefix omnigraph/ict-knowledge test
 
-Only then converge and load:
+Only then converge and load through a review branch:
 
     omnigraph cluster import --config omnigraph/ict-knowledge
     omnigraph cluster plan --config omnigraph/ict-knowledge
     omnigraph cluster apply --config omnigraph/ict-knowledge --as <actor>
     omnigraph load \
+      --store file:///absolute/path/to/omnigraph/ict-knowledge/graphs/ict-knowledge.omni \
       --data omnigraph/ict-knowledge/seed.jsonl \
+      --from main \
+      --branch seed-review-YYYYMMDD \
       --mode overwrite \
-      omnigraph/ict-knowledge/graphs/ict-knowledge.omni
+      --as act-admin
+    omnigraph snapshot \
+      --store file:///absolute/path/to/omnigraph/ict-knowledge/graphs/ict-knowledge.omni \
+      --branch seed-review-YYYYMMDD \
+      --json
+    omnigraph branch merge seed-review-YYYYMMDD \
+      --into main \
+      --store file:///absolute/path/to/omnigraph/ict-knowledge/graphs/ict-knowledge.omni \
+      --as act-admin
+    omnigraph branch delete seed-review-YYYYMMDD \
+      --store file:///absolute/path/to/omnigraph/ict-knowledge/graphs/ict-knowledge.omni \
+      --as act-admin
+    omnigraph optimize \
+      --cluster omnigraph/ict-knowledge \
+      --graph ict-knowledge \
+      --as act-admin \
+      --json
 
 Start the server on a confirmed-free loopback port:
 
-    omnigraph-server \
+    OMNIGRAPH_SERVER_BEARER_TOKENS_JSON='{"act-admin":"<local-dev-token>"}' \
+      omnigraph-server \
       --cluster omnigraph/ict-knowledge \
-      --bind 127.0.0.1:8080 \
-      --unauthenticated
+      --bind 127.0.0.1:8080
 
 In another terminal, verify:
 
     curl -fsS http://127.0.0.1:8080/healthz
-    curl -fsS http://127.0.0.1:8080/graphs/ict-knowledge/queries
+    curl -fsS \
+      -H 'authorization: Bearer <local-dev-token>' \
+      http://127.0.0.1:8080/graphs/ict-knowledge/queries
 
 Invoke stored queries with parameter-only request bodies:
 
     curl -fsS \
       -X POST \
       http://127.0.0.1:8080/graphs/ict-knowledge/queries/get_concept \
+      -H 'authorization: Bearer <local-dev-token>' \
       -H 'content-type: application/json' \
-      -d '{"params":{"slug":"fair-value-gap"}}'
+      -d '{"params":{"id":"fair-value-gap"}}'
 
 Run the SDK gate:
 

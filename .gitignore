@@ -1,5 +1,6 @@
 # OMC working files
 .omc/
+.firecrawl/
 
 # OS
 .DS_Store
@@ -25,3 +26,9 @@ venv/
 *.tmp
 .env
 .env.local
+
+# Omnigraph local runtime state
+.env.omni
+*.omni/
+omnigraph/ict-knowledge/__cluster/
+omnigraph/ict-knowledge/graphs/

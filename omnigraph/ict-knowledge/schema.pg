@@ -4,7 +4,7 @@
 // of the governed Markdown wiki. They are not executable trading rules.
 
 node Concept {
-    id: String @key
+    slug: String @key
     title: String @index
     definition: String @index
     confidence: enum(high, medium, community-attributed, disputed, demo-stage) @index
@@ -14,29 +14,29 @@ node Concept {
 }
 
 node Category {
-    id: String @key
+    slug: String @key
     name: String? @index
 }
 
 node Alias {
-    id: String @key
+    aliasKey: String @key
     label: String @index
     normalized: String @index
 }
 
 node Criterion {
-    id: String @key
+    criterionKey: String @key
     criterionId: String @index
     expression: String @index
 }
 
 node TimeframeApplicability {
-    id: String @key
+    code: String @key
     kind: enum(specific, all, unknown) @index
 }
 
 node Source {
-    id: String @key
+    sourceId: String @key
     description: String?
     publisher: String? @index
     year: I32? @index
@@ -50,26 +50,43 @@ node WikiDocument {
 // Reserved until current source evidence supports structurally complete
 // attribution. The initial projection intentionally seeds no Actor or Claim.
 node Actor {
-    id: String @key
+    actorId: String @key
     name: String @index
     kind: enum(publisher, explainer, editorial, other) @index
 }
 
 node Claim {
-    id: String @key
+    claimId: String @key
     statement: String
     confidence: enum(high, medium, community-attributed, disputed, demo-stage)?
     year: I32?
     locator: String?
 }
 
-edge DocumentsConcept: WikiDocument -> Concept
-edge CategorizedIn: Concept -> Category
-edge HasAlias: Concept -> Alias
+edge DocumentsConcept: WikiDocument -> Concept {
+    @index(dst)
+}
+
+edge CategorizedIn: Concept -> Category {
+    @index(src)
+    @index(dst)
+}
+
+edge HasAlias: Concept -> Alias {
+    @index(dst)
+}
+
 edge HasCriterion: Concept -> Criterion
 edge AppliesAt: Concept -> TimeframeApplicability
-edge CitesSource: Concept -> Source
-edge ReferencesConcept: Concept -> Concept
+
+edge CitesSource: Concept -> Source {
+    @index(dst)
+}
+
+edge ReferencesConcept: Concept -> Concept {
+    @index(src)
+    @index(dst)
+}
 
 edge ClaimAboutConcept: Claim -> Concept
 edge ClaimSupportedBySource: Claim -> Source

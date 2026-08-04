@@ -136,7 +136,7 @@ export function renderSeedReview(review) {
   const lines = [
     "# TRACE Seed Review",
     "",
-    "> Review artifact only. Markdown remains authoritative; no graph data has been loaded.",
+    "> Review artifact only. Markdown remains authoritative; generating this file does not load graph data.",
     "",
     `- **Framework:** ${review.framework}`,
     `- **Authority:** ${review.authority}`,
@@ -176,7 +176,6 @@ export function renderSeedReview(review) {
       (collision) =>
         `| ${escapeCell(collision.normalized)} | ${collision.conceptIds.map((id) => `\`${escapeCell(id)}\``).join(", ")} | ${collision.labels.map(escapeCell).join(", ")} |`,
     ),
-    "",
   ];
   return `${lines.join("\n")}\n`;
 }

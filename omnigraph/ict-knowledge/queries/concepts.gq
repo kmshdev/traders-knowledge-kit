@@ -10,12 +10,12 @@ query get_concept($id: String) {
     }
     return {
         $c.slug as id,
-        $c.title,
-        $c.definition,
-        $c.confidence,
-        $c.yearIntroduced,
-        $c.yearRefined,
-        $c.tags
+        $c.title as title,
+        $c.definition as definition,
+        $c.confidence as confidence,
+        $c.yearIntroduced as yearIntroduced,
+        $c.yearRefined as yearRefined,
+        $c.tags as tags
     }
 }
 
@@ -24,7 +24,12 @@ query resolve_alias($normalized: String) {
         $a: Alias { normalized: $normalized }
         $c hasAlias $a
     }
-    return { $c.slug as id, $c.title, $c.confidence, $a.label }
+    return {
+        $c.slug as id,
+        $c.title as title,
+        $c.confidence as confidence,
+        $a.label as label
+    }
     order { $c.title }
 }
 
@@ -35,10 +40,10 @@ query search_concepts($q: String) {
     }
     return {
         $c.slug as id,
-        $c.title,
-        $c.definition,
-        $c.confidence,
-        $c.yearIntroduced
+        $c.title as title,
+        $c.definition as definition,
+        $c.confidence as confidence,
+        $c.yearIntroduced as yearIntroduced
     }
     order { $c.title }
     limit 25
@@ -52,15 +57,15 @@ query concept_context($id: String) {
     }
     return {
         $c.slug as id,
-        $c.title,
-        $c.definition,
-        $c.confidence,
-        $c.yearIntroduced,
-        $c.yearRefined,
+        $c.title as title,
+        $c.definition as definition,
+        $c.confidence as confidence,
+        $c.yearIntroduced as yearIntroduced,
+        $c.yearRefined as yearRefined,
         $category.slug as categoryId,
-        $category.name,
-        $document.path,
-        $document.sha256
+        $category.name as categoryName,
+        $document.path as path,
+        $document.sha256 as sha256
     }
 }
 
@@ -71,10 +76,10 @@ query concepts_by_category($categoryId: String) {
     }
     return {
         $c.slug as id,
-        $c.title,
-        $c.confidence,
-        $c.yearIntroduced,
-        $c.yearRefined
+        $c.title as title,
+        $c.confidence as confidence,
+        $c.yearIntroduced as yearIntroduced,
+        $c.yearRefined as yearRefined
     }
     order { $c.title }
 }
@@ -85,10 +90,10 @@ query concepts_by_confidence($confidence: String) {
     }
     return {
         $c.slug as id,
-        $c.title,
-        $c.confidence,
-        $c.yearIntroduced,
-        $c.yearRefined
+        $c.title as title,
+        $c.confidence as confidence,
+        $c.yearIntroduced as yearIntroduced,
+        $c.yearRefined as yearRefined
     }
     order { $c.title }
 }
@@ -99,10 +104,10 @@ query concepts_by_year($year: I32) {
     }
     return {
         $c.slug as id,
-        $c.title,
-        $c.confidence,
-        $c.yearIntroduced,
-        $c.yearRefined
+        $c.title as title,
+        $c.confidence as confidence,
+        $c.yearIntroduced as yearIntroduced,
+        $c.yearRefined as yearRefined
     }
     order { $c.title }
 }
@@ -113,11 +118,11 @@ query source_impact($sourceId: String) {
         $c citesSource $source
     }
     return {
-        $source.sourceId,
-        $source.description,
+        $source.sourceId as sourceId,
+        $source.description as description,
         $c.slug as id,
-        $c.title,
-        $c.confidence
+        $c.title as title,
+        $c.confidence as confidence
     }
     order { $c.title }
 }
@@ -132,9 +137,9 @@ query reference_neighbors($id: String) {
     }
     return {
         $neighbor.slug as id,
-        $neighbor.title,
-        $neighbor.confidence,
-        $neighbor.yearIntroduced
+        $neighbor.title as title,
+        $neighbor.confidence as confidence,
+        $neighbor.yearIntroduced as yearIntroduced
     }
     order { $neighbor.title }
 }
@@ -146,6 +151,10 @@ query ontology_quality() {
         $c: Concept
         not { $_ documentsConcept $c }
     }
-    return { $c.slug as id, $c.title, $c.confidence }
+    return {
+        $c.slug as id,
+        $c.title as title,
+        $c.confidence as confidence
+    }
     order { $c.title }
 }

@@ -26,6 +26,10 @@ venv/
 *.tmp
 .env
 .env.local
+node_modules/
+dist/
+.playwright-cli/
+output/playwright/
 
 # Omnigraph local runtime state
 .env.omni

@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "ict-knowledge": {
+      "command": "npm",
+      "args": [
+        "--prefix",
+        "/absolute/path/to/traders-knowledge-kit/omnigraph/ict-knowledge/interface",
+        "run",
+        "mcp"
+      ],
+      "env": {
+        "OMNIGRAPH_BASE_URL": "http://127.0.0.1:8080",
+        "OMNIGRAPH_GRAPH_ID": "ict-knowledge",
+        "OMNIGRAPH_DEFAULT_BRANCH": "main",
+        "OMNIGRAPH_TOKEN": "set-in-your-host-secret-store"
+      }
+    }
+  }
+}

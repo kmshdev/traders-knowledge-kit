@@ -26,6 +26,7 @@ changes graph schema or data.
 
 - Cloudflare Worker `ict-knowledge-edge`.
 - Railway interface service `ict-knowledge-interface`.
+- The redirect-only revision of the legacy Railway web service.
 - A routine Railway origin release only when its remote Omnigraph plan is empty.
 - A separately approved Omnigraph origin migration when schema, stored-query,
   provider, seed, or projection changes are required.
@@ -73,9 +74,10 @@ changes graph schema or data.
   or `main` head; do not work around that refusal.
 - **Stop immediately if:** a command targets a different project, environment,
   service, Worker, region, or URL; a secret appears in terminal output; any
-  service has zero running replicas; a direct interface root returns anything
-  other than 404; the public root/status check fails; the cluster plan is not
-  empty on a routine origin release; or migration evidence is contradictory.
+  service has zero running replicas; either Railway root fails to redirect to
+  the canonical Worker; a direct protected Railway path returns anything other
+  than 404; the public root/status check fails; the cluster plan is not empty
+  on a routine origin release; or migration evidence is contradictory.
 
 ## Evidence plan
 
@@ -99,6 +101,7 @@ changes graph schema or data.
    export RTK_RAILWAY_PROJECT_ID=978349c8-217b-4d0c-915d-568e509609aa
    export RTK_RAILWAY_ENVIRONMENT_ID=ac8f236d-b1ab-4ae1-bdab-e8416411dead
    export RTK_INTERFACE_SERVICE_ID=576a454f-04ff-421a-a509-9ace768ad003
+   export RTK_LEGACY_WEB_SERVICE_ID=3b5e78ae-039f-45ab-a071-a9b265c85064
    export RTK_ORIGIN_SERVICE_ID=0200455e-c0b2-4dc3-b1d5-11f8433ec9cf
    export RTK_RUSTFS_SERVICE_ID=20193c91-4ec1-4bf9-a664-a4753b40091e
 
@@ -129,6 +132,8 @@ changes graph schema or data.
    rtk npm --prefix omnigraph/ict-knowledge/interface run typecheck
    rtk npm --prefix omnigraph/ict-knowledge/interface test
    rtk npm --prefix omnigraph/ict-knowledge/interface run build
+   rtk node --test \
+     omnigraph/ict-knowledge/deploy/railway/redirect/server.test.mjs
    rtk npm --prefix omnigraph/ict-knowledge/deploy/cloudflare run typecheck
    rtk npm --prefix omnigraph/ict-knowledge/deploy/cloudflare test
    (cd omnigraph/ict-knowledge/deploy/cloudflare && rtk npm run deploy:dry)
@@ -152,7 +157,7 @@ changes graph schema or data.
    - **Approval required:** None for validation; approval is required before
      Phase 5 performs a migration.
 
-### Phase 3 — quick public release: edge and interface (`reversible`)
+### Phase 3 — quick public release: edge, interface, and aliases (`reversible`)
 
 1. **Action:** Deploy the versioned Cloudflare Worker while retaining existing
    dashboard-set variables such as the edge secret.
@@ -195,7 +200,28 @@ changes graph schema or data.
      service only, then rollback using the known-good source procedure below.
    - **Approval required:** Gate 2 production release authorization.
 
-3. **Action:** Prove the public boundary and cache behavior without sending a
+3. **Action:** Deploy the capability-poor redirector to the existing legacy web
+   service. This preserves the previous combined deployment in Railway history
+   and does not reassign its generated domain.
+
+   ```sh
+   cd /Users/kmsh/Work/traders-knowledge-kit
+   rtk railway up omnigraph/ict-knowledge/deploy/railway/redirect --path-as-root \
+     --project "$RTK_RAILWAY_PROJECT_ID" \
+     --environment "$RTK_RAILWAY_ENVIRONMENT_ID" \
+     --service "$RTK_LEGACY_WEB_SERVICE_ID" --ci \
+     -m "release ICT Knowledge legacy link redirector"
+   ```
+
+   - **Expected result:** The command exits 0 and the newest legacy web
+     deployment reports `SUCCESS`.
+   - **Verify:** Record the new deployment ID and the immediately previous
+     combined deployment ID as rollback evidence.
+   - **If verification fails:** Keep the previous combined deployment active or
+     redeploy it; do not reassign the generated Railway domain.
+   - **Approval required:** Gate 2 production release authorization.
+
+4. **Action:** Prove the public boundary and cache behavior without sending a
    query body or credential.
 
    ```sh
@@ -212,13 +238,26 @@ changes graph schema or data.
      --write-out 'interface-livez code=%{http_code}\n' \
      https://ict-knowledge-interface-production.up.railway.app/livez
    rtk curl --silent --show-error --max-time 20 --output /dev/null \
-     --write-out 'interface-root code=%{http_code}\n' \
+     --max-redirs 0 --dump-header /tmp/ict-interface-root.headers \
+     --write-out 'interface-root code=%{http_code} redirect=%{redirect_url}\n' \
      https://ict-knowledge-interface-production.up.railway.app/
+   rtk curl --silent --show-error --max-time 20 --output /dev/null \
+     --max-redirs 0 --dump-header /tmp/ict-legacy-root.headers \
+     --write-out 'legacy-root code=%{http_code} redirect=%{redirect_url}\n' \
+     https://ict-knowledge-web-production.up.railway.app/
+   rtk curl --silent --show-error --max-time 20 --output /dev/null \
+     --write-out 'interface-protected code=%{http_code}\n' \
+     https://ict-knowledge-interface-production.up.railway.app/api/status
+   rtk curl --silent --show-error --max-time 20 --output /dev/null \
+     --write-out 'legacy-nonroot code=%{http_code}\n' \
+     https://ict-knowledge-web-production.up.railway.app/visual-lab
    rtk wc -c /tmp/ict-knowledge-public.html /tmp/ict-knowledge-status.json
    ```
 
    - **Expected result:** Public root and soft status return 200 with nonzero
-     bodies; interface `/livez` returns 200; direct interface `/` returns 404.
+     bodies; interface `/livez` returns 200; both Railway roots return 308 with
+     `location: https://ict-knowledge-edge.gateway-worker-ai.workers.dev/`;
+     direct interface `/api/status` and legacy `/visual-lab` return 404.
    - **Verify:** Issue a second public GET and confirm a nonzero response body.
      A HEAD before a cold GET must return `cache-control: no-store`; a HEAD that
      is served from a populated GET cache may retain the GET cache headers but
@@ -355,7 +394,11 @@ changes graph schema or data.
      `railway down` as rollback: it removes a deployment rather than restoring
      a verified application release.
 
-  3. **Origin migration:** do not try to reverse graph data or schema by
+  3. **Legacy link redirector:** redeploy the recorded previous combined
+     deployment only when its rollback role is explicitly required. Otherwise,
+     redeploy the known-good redirector source and wait for `SUCCESS`.
+
+  4. **Origin migration:** do not try to reverse graph data or schema by
      removing a deployment. Contain public impact with the edge/interface
      rollback, preserve logs and commit-head evidence, then prepare a new,
      explicitly approved forward recovery plan.
@@ -373,7 +416,8 @@ changes graph schema or data.
   `SUCCESS`.
 - [ ] Worker release version and Railway deployment IDs are recorded.
 - [ ] Public root and soft status return HTTP 200 with nonzero bodies.
-- [ ] Direct interface `/livez` returns 200 and direct interface `/` returns
+- [ ] Direct interface `/livez` returns 200; both Railway roots return 308 to
+  the canonical Worker; protected interface and legacy non-root checks return
   404.
 - [ ] All three split-topology services remain in Singapore with exactly one
   running replica; the RustFS volume remains `READY`.

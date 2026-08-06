@@ -615,16 +615,19 @@ async function hydrateGraphStatus(element: HTMLElement): Promise<void> {
     const status = (await response.json()) as Record<string, unknown>;
     const compatible = status["compatible"] === true;
     const unavailable = status["status"] === "unavailable";
-    element.dataset["state"] = compatible
-      ? "nominal"
-      : unavailable
-        ? "offline"
-        : "degraded";
-    element.textContent = compatible
-      ? `SYSTEM LINK / NOMINAL / ${formatInteger(status["nodeCount"])} ENTITIES`
-      : unavailable
-        ? "SYSTEM LINK / UNAVAILABLE"
-        : "SYSTEM LINK / VERSION DRIFT";
+    let presentation: { readonly state: string; readonly label: string };
+    if (compatible) {
+      presentation = {
+        state: "nominal",
+        label: `SYSTEM LINK / NOMINAL / ${formatInteger(status["nodeCount"])} ENTITIES`,
+      };
+    } else if (unavailable) {
+      presentation = { state: "offline", label: "SYSTEM LINK / UNAVAILABLE" };
+    } else {
+      presentation = { state: "degraded", label: "SYSTEM LINK / VERSION DRIFT" };
+    }
+    element.dataset["state"] = presentation.state;
+    element.textContent = presentation.label;
   } catch {
     element.dataset["state"] = "offline";
     element.textContent = "SYSTEM LINK / UNAVAILABLE";

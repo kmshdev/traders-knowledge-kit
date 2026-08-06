@@ -8,6 +8,12 @@ import type { GraphRuntimeConfig } from "./config.js";
 
 export const MAX_GRAPH_RESPONSE_BODY = 8 * 1024 * 1024;
 
+interface Deadline {
+  readonly aborted: Promise<never>;
+  readonly signal: AbortSignal;
+  dispose(): void;
+}
+
 export interface GraphStatus {
   readonly status: string;
   readonly compatible: boolean;
@@ -55,24 +61,11 @@ export async function readBodyWithDeadline(
   maxBytes: number,
   callerSignal?: AbortSignal,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  const controller = new AbortController();
-  const abortFromCaller = (): void => {
-    controller.abort(callerSignal?.reason);
-  };
-  if (callerSignal?.aborted) abortFromCaller();
-  else callerSignal?.addEventListener("abort", abortFromCaller, { once: true });
-
-  const timeoutError = new Error(
-    `graph origin response body timed out after ${timeoutMs}ms`,
+  const deadline = createDeadline(
+    timeoutMs,
+    "graph origin response body",
+    callerSignal,
   );
-  timeoutError.name = "TimeoutError";
-  const timer = setTimeout(() => controller.abort(timeoutError), timeoutMs);
-  let rejectOnAbort: (() => void) | undefined;
-  const aborted = new Promise<never>((_resolve, reject) => {
-    rejectOnAbort = (): void => reject(controller.signal.reason ?? timeoutError);
-    if (controller.signal.aborted) rejectOnAbort();
-    else controller.signal.addEventListener("abort", rejectOnAbort, { once: true });
-  });
 
   const reader = body.getReader();
   const chunks: Uint8Array[] = [];
@@ -80,7 +73,7 @@ export async function readBodyWithDeadline(
   let size = 0;
   try {
     while (true) {
-      const chunk = await Promise.race([reader.read(), aborted]);
+      const chunk = await Promise.race([reader.read(), deadline.aborted]);
       if (chunk.done) {
         completed = true;
         break;
@@ -92,11 +85,7 @@ export async function readBodyWithDeadline(
       chunks.push(chunk.value);
     }
   } finally {
-    clearTimeout(timer);
-    callerSignal?.removeEventListener("abort", abortFromCaller);
-    if (rejectOnAbort) {
-      controller.signal.removeEventListener("abort", rejectOnAbort);
-    }
+    deadline.dispose();
     if (!completed) {
       void reader.cancel("graph origin response admission failed").catch(() => undefined);
     }
@@ -118,18 +107,37 @@ export async function fetchWithDeadline(
   init: Parameters<FetchLike>[1],
   timeoutMs: number,
 ): Promise<Response> {
-  const controller = new AbortController();
   const callerSignal = init?.signal ??
     (input instanceof Request ? input.signal : undefined);
+  const deadline = createDeadline(
+    timeoutMs,
+    "graph origin request",
+    callerSignal,
+  );
+
+  try {
+    return await Promise.race([
+      fetchImpl(input, { ...init, signal: deadline.signal }),
+      deadline.aborted,
+    ]);
+  } finally {
+    deadline.dispose();
+  }
+}
+
+function createDeadline(
+  timeoutMs: number,
+  operation: string,
+  callerSignal?: AbortSignal,
+): Deadline {
+  const controller = new AbortController();
   const abortFromCaller = (): void => {
     controller.abort(callerSignal?.reason);
   };
   if (callerSignal?.aborted) abortFromCaller();
   else callerSignal?.addEventListener("abort", abortFromCaller, { once: true });
 
-  const timeoutError = new Error(
-    `graph origin request timed out after ${timeoutMs}ms`,
-  );
+  const timeoutError = new Error(`${operation} timed out after ${timeoutMs}ms`);
   timeoutError.name = "TimeoutError";
   const timer = setTimeout(() => controller.abort(timeoutError), timeoutMs);
   let rejectOnAbort: (() => void) | undefined;
@@ -139,18 +147,17 @@ export async function fetchWithDeadline(
     else controller.signal.addEventListener("abort", rejectOnAbort, { once: true });
   });
 
-  try {
-    return await Promise.race([
-      fetchImpl(input, { ...init, signal: controller.signal }),
-      aborted,
-    ]);
-  } finally {
-    clearTimeout(timer);
-    callerSignal?.removeEventListener("abort", abortFromCaller);
-    if (rejectOnAbort) {
-      controller.signal.removeEventListener("abort", rejectOnAbort);
-    }
-  }
+  return {
+    aborted,
+    signal: controller.signal,
+    dispose() {
+      clearTimeout(timer);
+      callerSignal?.removeEventListener("abort", abortFromCaller);
+      if (rejectOnAbort) {
+        controller.signal.removeEventListener("abort", rejectOnAbort);
+      }
+    },
+  };
 }
 
 export function sameReleaseLine(

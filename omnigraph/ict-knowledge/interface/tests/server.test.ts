@@ -51,6 +51,7 @@ test("public query bodies normalize search inputs and enforce the configured bra
     "graphs/ict-knowledge/queries/search_concepts",
     "POST",
     mixedCase,
+    "main",
   );
   assert.deepEqual(JSON.parse(normalized?.toString("utf8") ?? "null"), {
     params: { q: "fair value gap" },
@@ -63,6 +64,7 @@ test("public query bodies normalize search inputs and enforce the configured bra
     "graphs/ict-knowledge/queries/resolve_alias",
     "POST",
     alias,
+    "main",
   );
   assert.deepEqual(JSON.parse(normalizedAlias?.toString("utf8") ?? "null"), {
     params: { normalized: "mss choch" },
@@ -90,6 +92,7 @@ test("public query bodies normalize search inputs and enforce the configured bra
       "graphs/ict-knowledge/queries/search_concepts",
       "POST",
       invalid,
+      "main",
     ),
     invalid,
   );
@@ -266,7 +269,7 @@ test("BFF serves the notebook shell without exposing the token and injects it up
   assert.equal(status["queryCount"], 2);
 
   const publicCatalog = await fetch(
-    `${appUrl}/og/graphs/ict-knowledge/queries`,
+    `${appUrl}/og/graphs/ict-knowledge/queries?branch=review&snapshot=historical`,
   );
   assert.equal(publicCatalog.status, 200);
   assert.deepEqual(await publicCatalog.json(), {

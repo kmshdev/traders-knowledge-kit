@@ -107,7 +107,7 @@ export function createInterfaceServer(options: InterfaceServerOptions): Server {
       options.config,
       paths,
       upstreamFetch,
-        getTeachingFixture,
+      getTeachingFixture,
       graphAvailability,
     ).catch((error: unknown) => {
       if (response.headersSent) {
@@ -708,7 +708,7 @@ async function proxyOmnigraph(
   const target = new URL(config.baseUrl);
   const basePath = target.pathname.replace(/\/+$/, "");
   target.pathname = `${basePath}/${upstreamPath}`;
-  target.search = incoming.search;
+  target.search = "";
   target.hash = "";
   const headers = new Headers();
 
@@ -735,12 +735,6 @@ async function proxyOmnigraph(
   if (config.token) headers.set("authorization", `Bearer ${config.token}`);
 
   const method = request.method ?? "GET";
-  if (
-    method === "POST" &&
-    isPublicStoredQueryRequest(incoming.pathname, method, config.graphId)
-  ) {
-    target.search = "";
-  }
   const body = normalizeOmnigraphProxyBody(
     upstreamPath,
     method,
@@ -822,7 +816,7 @@ export function normalizeOmnigraphProxyBody(
   upstreamPath: string,
   method: string,
   body: Buffer | undefined,
-  publicBranch = "main",
+  publicBranch: string,
 ): Buffer | undefined {
   if (method !== "POST" || body === undefined || body.byteLength === 0) {
     return body;

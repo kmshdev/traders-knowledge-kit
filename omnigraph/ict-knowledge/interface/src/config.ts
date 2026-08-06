@@ -3,6 +3,7 @@ export interface GraphRuntimeConfig {
   readonly graphId: string;
   readonly branch: string;
   readonly token?: string;
+  readonly edgeSharedSecret?: string;
   readonly host: string;
   readonly port: number;
 }
@@ -33,8 +34,15 @@ export function loadRuntimeConfig(
     env["INTERFACE_HOST"] ?? DEFAULTS.host,
     "INTERFACE_HOST",
   );
-  const port = parsePort(env["INTERFACE_PORT"]);
+  const portSource = env["INTERFACE_PORT"] ?? env["PORT"];
+  const port = parsePort(
+    portSource,
+    env["INTERFACE_PORT"] === undefined && env["PORT"] !== undefined
+      ? "PORT"
+      : "INTERFACE_PORT",
+  );
   const token = env["OMNIGRAPH_TOKEN"]?.trim();
+  const edgeSharedSecret = env["EDGE_SHARED_SECRET"]?.trim();
 
   return {
     baseUrl,
@@ -43,6 +51,7 @@ export function loadRuntimeConfig(
     host,
     port,
     ...(token ? { token } : {}),
+    ...(edgeSharedSecret ? { edgeSharedSecret } : {}),
   };
 }
 
@@ -66,11 +75,11 @@ function requiredValue(value: string, name: string): string {
   return normalized;
 }
 
-function parsePort(value: string | undefined): number {
+function parsePort(value: string | undefined, name: string): number {
   if (value === undefined || value.trim() === "") return DEFAULTS.port;
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed < 0 || parsed > 65_535) {
-    throw new Error("INTERFACE_PORT must be an integer from 0 through 65535");
+    throw new Error(`${name} must be an integer from 0 through 65535`);
   }
   return parsed;
 }

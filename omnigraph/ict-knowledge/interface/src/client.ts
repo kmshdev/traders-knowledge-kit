@@ -43,8 +43,10 @@ export async function readGraphStatus(
   client: Omnigraph,
   config: GraphRuntimeConfig,
 ): Promise<GraphStatus> {
-  const [health, snapshot, catalog] = await Promise.all([
-    client.health(),
+  // Health is intentionally sequential. When the origin is unreachable, do
+  // not fan one readiness check out into two additional doomed requests.
+  const health = await client.health();
+  const [snapshot, catalog] = await Promise.all([
     client.snapshot({ branch: config.branch }),
     client.queries.list(),
   ]);

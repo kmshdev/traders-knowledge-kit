@@ -20,15 +20,26 @@ test("loadRuntimeConfig normalizes URLs and validates ports", () => {
     OMNIGRAPH_GRAPH_ID: "trace",
     OMNIGRAPH_DEFAULT_BRANCH: "review",
     OMNIGRAPH_TOKEN: " secret-token ",
+    EDGE_SHARED_SECRET: " edge-secret ",
     INTERFACE_HOST: "127.0.0.1",
     INTERFACE_PORT: "0",
   });
 
   assert.equal(config.baseUrl, "https://graph.example.test/root");
   assert.equal(config.token, "secret-token");
+  assert.equal(config.edgeSharedSecret, "edge-secret");
   assert.equal(config.port, 0);
   assert.throws(
     () => loadRuntimeConfig({ INTERFACE_PORT: "70000" }),
     /INTERFACE_PORT/,
   );
+});
+
+test("loadRuntimeConfig accepts Railway PORT without overriding INTERFACE_PORT", () => {
+  assert.equal(loadRuntimeConfig({ PORT: "8080" }).port, 8080);
+  assert.equal(
+    loadRuntimeConfig({ PORT: "8080", INTERFACE_PORT: "4322" }).port,
+    4322,
+  );
+  assert.throws(() => loadRuntimeConfig({ PORT: "not-a-port" }), /PORT/);
 });

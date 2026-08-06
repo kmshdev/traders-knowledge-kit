@@ -1,67 +1,78 @@
-:root,
-:root.dark {
-  color-scheme: dark;
-  --neo-paper: #20221f;
-  --neo-ink: #f1f2eb;
-  --neo-dim: #a7aaa2;
-  --neo-rule: rgba(241, 242, 235, 0.68);
-  --neo-rule-soft: rgba(241, 242, 235, 0.22);
-  --neo-signal: #ff5b35;
-  --neo-black: #10110f;
+:root {
+  color-scheme: light;
+  --neo-canvas: #efe3cf;
+  --neo-paper: #fbf4e5;
+  --neo-panel: #fffaf0;
+  --neo-ink: #172a3a;
+  --neo-dim: #5d6c77;
+  --neo-rule: #52738a;
+  --neo-rule-soft: rgba(82, 115, 138, 0.28);
+  --neo-research: #2188b7;
+  --neo-research-text: #12648b;
+  --neo-signal: #ed5b1b;
+  --neo-signal-text: #a53208;
+  --neo-contrast-ink: #0b1720;
+  --neo-on-signal: #0b1720;
+  --neo-focus: #8f2f0c;
+  --neo-positive: #2f6f59;
+  --neo-black: #172a3a;
+  --font-body: Arial, Helvetica, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-mono: "SFMono-Regular", "Cascadia Code", Consolas, monospace;
   --radius: 0;
   --background: var(--neo-paper);
   --foreground: var(--neo-ink);
   --card: var(--neo-paper);
   --card-foreground: var(--neo-ink);
-  --popover: var(--neo-black);
+  --popover: var(--neo-panel);
   --popover-foreground: var(--neo-ink);
   --primary: var(--neo-signal);
-  --primary-foreground: var(--neo-black);
-  --secondary: rgba(241, 242, 235, 0.06);
+  --primary-foreground: var(--neo-on-signal);
+  --secondary: rgba(33, 136, 183, 0.08);
   --secondary-foreground: var(--neo-ink);
-  --muted: rgba(241, 242, 235, 0.045);
+  --muted: rgba(82, 115, 138, 0.08);
   --muted-foreground: var(--neo-dim);
-  --accent: rgba(255, 91, 53, 0.14);
+  --accent: rgba(237, 91, 27, 0.12);
   --accent-foreground: var(--neo-ink);
   --destructive: var(--neo-signal);
   --destructive-foreground: var(--neo-ink);
-  --success: var(--neo-ink);
-  --success-foreground: var(--neo-ink);
+  --success: var(--neo-positive);
+  --success-foreground: var(--neo-positive);
   --warning: var(--neo-signal);
-  --warning-foreground: var(--neo-signal);
-  --info: var(--neo-ink);
-  --info-foreground: var(--neo-ink);
+  --warning-foreground: var(--neo-signal-text);
+  --info: var(--neo-research);
+  --info-foreground: var(--neo-research-text);
   --border: var(--neo-rule-soft);
   --input: var(--neo-rule);
-  --ring: var(--neo-signal);
-  --code: var(--neo-black);
-  --code-foreground: var(--neo-ink);
-  --code-highlight: rgba(255, 91, 53, 0.12);
+  --ring: var(--neo-focus);
+  --code: var(--neo-ink);
+  --code-foreground: var(--neo-paper);
+  --code-highlight: rgba(237, 91, 27, 0.14);
 }
 
 *,
 *::before,
 *::after {
-  border-radius: 0 !important;
+  border-radius: 0;
   box-sizing: border-box;
 }
 
 html {
-  background: var(--neo-paper);
+  background: var(--neo-canvas);
   font-size: 16px !important;
-  scrollbar-color: var(--neo-signal) var(--neo-black);
+  scrollbar-color: var(--neo-signal) var(--neo-paper);
 }
 
 body {
   min-width: 320px;
   margin: 0;
-  background-color: var(--neo-paper) !important;
+  background-color: var(--neo-canvas) !important;
   background-image:
-    linear-gradient(var(--neo-rule-soft) 1px, transparent 1px),
-    linear-gradient(90deg, var(--neo-rule-soft) 1px, transparent 1px);
-  background-size: min(8.333vw, 160px) min(8.333vw, 160px);
+    linear-gradient(rgba(82, 115, 138, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(82, 115, 138, 0.13) 1px, transparent 1px);
+  background-size: min(8.333vw, 144px) min(8.333vw, 144px);
   color: var(--neo-ink);
-  font-family: var(--font-mono), "JetBrains Mono", monospace !important;
+  font-family: var(--font-body) !important;
 }
 
 body::after {
@@ -70,23 +81,22 @@ body::after {
   z-index: 100;
   pointer-events: none;
   content: "";
-  opacity: 0.12;
+  opacity: 0.5;
   background: repeating-linear-gradient(
     0deg,
     transparent 0,
     transparent 3px,
-    rgba(0, 0, 0, 0.28) 4px
+    rgba(23, 42, 58, 0.025) 4px
   );
-  mix-blend-mode: multiply;
 }
 
 ::selection {
-  color: var(--neo-black);
+  color: var(--neo-contrast-ink);
   background: var(--neo-signal);
 }
 
 :focus-visible {
-  outline: 2px solid var(--neo-signal) !important;
+  outline: 3px solid var(--neo-focus) !important;
   outline-offset: 2px !important;
 }
 
@@ -136,7 +146,7 @@ body::after {
 
 .neo-classification {
   margin-top: 24px;
-  color: var(--neo-black);
+  color: var(--neo-paper);
   background: var(--neo-ink);
   border-color: var(--neo-ink);
 }
@@ -217,7 +227,7 @@ body::after {
 
 .neo-title-block sup {
   margin-left: 0.1em;
-  color: var(--neo-signal);
+  color: var(--neo-signal-text);
   font-family: Arial, sans-serif;
   font-size: 0.22em;
   vertical-align: top;
@@ -298,7 +308,7 @@ body::after {
 }
 
 #root .sticky.top-0 {
-  background: rgba(32, 34, 31, 0.97) !important;
+  background: color-mix(in srgb, var(--neo-ink) 97%, transparent) !important;
   border-color: var(--neo-rule) !important;
   backdrop-filter: none !important;
 }
@@ -311,9 +321,24 @@ body::after {
   text-transform: uppercase;
 }
 
+#root .sticky.top-0 > div:first-child > div:first-child h1 {
+  color: var(--neo-paper) !important;
+}
+
+#root .sticky.top-0 > div:first-child > div:first-child p,
+#root .sticky.top-0 > div:nth-child(2) span,
+#root .sticky.top-0 > div:nth-child(3) button {
+  color: #c5d2da !important;
+}
+
+#root .sticky.top-0 > div:nth-child(3) button:first-child {
+  color: var(--neo-paper) !important;
+}
+
 #root .sticky.top-0 p,
-#root [class*="text-xs"],
-#root [class*="text-\[10px\]"] {
+#root [data-slot="badge"],
+#root [data-slot="card-title"],
+#root [data-slot="table-head"] {
   font-family: var(--font-mono), "JetBrains Mono", monospace !important;
   letter-spacing: 0.055em;
   text-transform: uppercase;
@@ -339,8 +364,14 @@ body::after {
 
 #root input {
   min-height: 42px;
+  color: var(--neo-paper) !important;
   border-color: var(--neo-rule) !important;
   background: var(--neo-black) !important;
+}
+
+#root input::placeholder {
+  color: #c5d2da !important;
+  opacity: 1;
 }
 
 #root .react-grid-layout {
@@ -359,7 +390,7 @@ body::after {
 }
 
 #root th {
-  color: var(--neo-black) !important;
+  color: var(--neo-paper) !important;
   background: var(--neo-ink) !important;
   font-size: 9px;
   letter-spacing: 0.09em;
@@ -375,7 +406,6 @@ body::after {
   background: var(--neo-signal) !important;
 }
 
-#root [class*="badge"],
 #root [data-slot="badge"] {
   border: 1px solid currentColor;
   background: transparent !important;
@@ -383,6 +413,151 @@ body::after {
   font-size: 9px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+#root .neo-empty-state {
+  display: flex;
+  min-height: 100%;
+  margin: 0;
+  padding: 18px;
+  align-items: center;
+  border: 1px dashed var(--neo-rule);
+  border-left: 4px solid var(--neo-signal);
+  color: var(--neo-ink);
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  line-height: 1.55;
+  text-transform: uppercase;
+}
+
+#root .neo-empty-state::before {
+  margin-right: 12px;
+  color: var(--neo-signal);
+  content: "[ NO MATCH ]";
+  white-space: nowrap;
+}
+
+#root .neo-empty-state[data-neo-empty-tone="healthy"] {
+  border-left-color: var(--neo-ink);
+}
+
+#root .neo-empty-state[data-neo-empty-tone="healthy"]::before {
+  color: var(--neo-ink);
+  content: "[ CLEAR ]";
+}
+
+.neo-recovery-page {
+  min-height: 100vh;
+}
+
+.neo-recovery-page .neo-identity {
+  min-height: 190px;
+  grid-template-columns: 120px minmax(320px, 1fr) minmax(380px, 0.9fr);
+}
+
+.neo-recovery-page .neo-mark,
+.neo-recovery-page .neo-title-block,
+.neo-recovery-page .neo-telemetry {
+  padding: 18px;
+}
+
+.neo-recovery-page .neo-title-block h1 {
+  font-size: clamp(2.8rem, 5.4vw, 5.8rem);
+}
+
+.neo-recovery-page .neo-telemetry div {
+  min-height: 52px;
+  padding: 9px;
+}
+
+.neo-recovery {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 48px);
+  max-width: 1880px;
+  min-height: 420px;
+  margin-inline: auto;
+  padding: clamp(28px, 4vw, 58px);
+  background: var(--neo-paper);
+  border-inline: 1px solid var(--neo-rule);
+}
+
+.neo-recovery-kicker {
+  margin: 0 0 18px;
+  color: var(--neo-signal-text);
+  font: 800 0.75rem/1.2 var(--font-mono);
+  letter-spacing: 0.12em;
+}
+
+.neo-recovery h2 {
+  max-width: 18ch;
+  margin: 0;
+  font: 400 clamp(3rem, 6.5vw, 6.8rem)/0.82 var(--font-display);
+  letter-spacing: -0.065em;
+}
+
+.neo-recovery > p:not(.neo-recovery-kicker) {
+  max-width: 62ch;
+  margin: 22px 0;
+  color: var(--neo-dim);
+  font: 400 1rem/1.6 var(--font-body);
+}
+
+.neo-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.neo-recovery-actions a {
+  min-height: 48px;
+  padding: 16px 18px;
+  color: var(--neo-contrast-ink);
+  background: var(--neo-signal);
+  border: 1px solid var(--neo-ink);
+  font: 800 0.72rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+
+.neo-recovery-actions a:last-child {
+  color: var(--neo-paper);
+  background: var(--neo-research-text);
+}
+
+.neo-recovery-telemetry {
+  display: grid;
+  max-width: 760px;
+  margin: 32px 0 0;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--neo-rule);
+}
+
+.neo-recovery-telemetry div {
+  min-width: 0;
+  padding: 14px;
+  border-right: 1px solid var(--neo-rule-soft);
+}
+
+.neo-recovery-telemetry div:last-child {
+  border-right: 0;
+}
+
+.neo-recovery-telemetry dt {
+  color: var(--neo-dim);
+  font: 800 0.65rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+.neo-recovery-telemetry dd {
+  overflow: hidden;
+  margin: 8px 0 0;
+  font: 800 0.8rem/1.2 var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .neo-footer {
@@ -477,9 +652,35 @@ body::after {
     padding-inline: 12px !important;
   }
 
+  #root .sticky.top-0 {
+    position: static !important;
+  }
+
   #root .sticky.top-0 > div {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .neo-recovery {
+    width: calc(100% - 20px);
+    padding: 36px 18px;
+  }
+
+  .neo-recovery-page .neo-identity {
+    display: block;
+  }
+
+  .neo-recovery-telemetry {
+    grid-template-columns: 1fr;
+  }
+
+  .neo-recovery-telemetry div {
+    border-right: 0;
+    border-bottom: 1px solid var(--neo-rule-soft);
+  }
+
+  .neo-recovery-telemetry div:last-child {
+    border-bottom: 0;
   }
 }
 
@@ -518,5 +719,24 @@ body::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --neo-rule: var(--neo-ink);
+    --neo-rule-soft: rgba(23, 42, 58, 0.58);
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight !important;
+  }
+
+  .neo-mark span,
+  #neo-status-light,
+  .neo-recovery-actions a {
+    border: 2px solid CanvasText;
   }
 }

@@ -1,0 +1,1568 @@
+{
+  "schemaVersion": 1,
+  "story": {
+    "id": "liquidity-delivery",
+    "title": "Event Reading Framework",
+    "insight": "Read the event, not the overlay",
+    "market": "EURUSD",
+    "timeframe": "M15",
+    "displayTimeZone": "America/New_York",
+    "caveat": "Illustrative historical fixture. Definitional education only; not a trade signal."
+  },
+  "provenance": {
+    "upstreamRepository": "https://github.com/joshyattridge/smart-money-concepts",
+    "upstreamCommit": "1b62fd6c41e1f508e7ed76831a039fa4c82d42f6",
+    "upstreamVersion": "0.0.27",
+    "upstreamFixture": "tests/test_data/EURUSD/EURUSD_15M.csv rows 23139\u201323266 and matching result CSVs",
+    "upstreamLicense": "MIT",
+    "canonicalRepository": "https://github.com/SrsBlack/ict-knowledge-library/blob/main",
+    "sourceTimeBasis": "Upstream session API defaults to UTC; fixture timestamps are interpreted as UTC and rendered in America/New_York.",
+    "generatedAt": "2026-08-04"
+  },
+  "candles": [
+    {
+      "sourceIndex": 23139,
+      "sourceDate": "2023.09.12 21:45:00",
+      "time": 1694555100,
+      "open": 1.07334,
+      "high": 1.0734,
+      "low": 1.07302,
+      "close": 1.07323
+    },
+    {
+      "sourceIndex": 23140,
+      "sourceDate": "2023.09.12 22:00:00",
+      "time": 1694556000,
+      "open": 1.07323,
+      "high": 1.07338,
+      "low": 1.07309,
+      "close": 1.07319
+    },
+    {
+      "sourceIndex": 23141,
+      "sourceDate": "2023.09.12 22:15:00",
+      "time": 1694556900,
+      "open": 1.07319,
+      "high": 1.07322,
+      "low": 1.07308,
+      "close": 1.07309
+    },
+    {
+      "sourceIndex": 23142,
+      "sourceDate": "2023.09.12 22:30:00",
+      "time": 1694557800,
+      "open": 1.0731,
+      "high": 1.07315,
+      "low": 1.07277,
+      "close": 1.07279
+    },
+    {
+      "sourceIndex": 23143,
+      "sourceDate": "2023.09.12 22:45:00",
+      "time": 1694558700,
+      "open": 1.07279,
+      "high": 1.073,
+      "low": 1.07277,
+      "close": 1.07283
+    },
+    {
+      "sourceIndex": 23144,
+      "sourceDate": "2023.09.12 23:00:00",
+      "time": 1694559600,
+      "open": 1.07282,
+      "high": 1.07291,
+      "low": 1.07276,
+      "close": 1.07284
+    },
+    {
+      "sourceIndex": 23145,
+      "sourceDate": "2023.09.12 23:15:00",
+      "time": 1694560500,
+      "open": 1.07284,
+      "high": 1.07418,
+      "low": 1.07277,
+      "close": 1.07415
+    },
+    {
+      "sourceIndex": 23146,
+      "sourceDate": "2023.09.12 23:30:00",
+      "time": 1694561400,
+      "open": 1.07415,
+      "high": 1.07512,
+      "low": 1.07411,
+      "close": 1.07496
+    },
+    {
+      "sourceIndex": 23147,
+      "sourceDate": "2023.09.12 23:45:00",
+      "time": 1694562300,
+      "open": 1.07495,
+      "high": 1.07647,
+      "low": 1.07487,
+      "close": 1.07529
+    },
+    {
+      "sourceIndex": 23148,
+      "sourceDate": "2023.09.13 00:00:00",
+      "time": 1694563200,
+      "open": 1.07538,
+      "high": 1.07538,
+      "low": 1.07485,
+      "close": 1.07522
+    },
+    {
+      "sourceIndex": 23149,
+      "sourceDate": "2023.09.13 00:15:00",
+      "time": 1694564100,
+      "open": 1.07525,
+      "high": 1.07548,
+      "low": 1.07504,
+      "close": 1.07524
+    },
+    {
+      "sourceIndex": 23150,
+      "sourceDate": "2023.09.13 00:30:00",
+      "time": 1694565000,
+      "open": 1.07525,
+      "high": 1.0758,
+      "low": 1.07521,
+      "close": 1.0758
+    },
+    {
+      "sourceIndex": 23151,
+      "sourceDate": "2023.09.13 00:45:00",
+      "time": 1694565900,
+      "open": 1.07581,
+      "high": 1.07623,
+      "low": 1.07568,
+      "close": 1.07578
+    },
+    {
+      "sourceIndex": 23152,
+      "sourceDate": "2023.09.13 01:00:00",
+      "time": 1694566800,
+      "open": 1.07581,
+      "high": 1.07601,
+      "low": 1.07556,
+      "close": 1.07561
+    },
+    {
+      "sourceIndex": 23153,
+      "sourceDate": "2023.09.13 01:15:00",
+      "time": 1694567700,
+      "open": 1.07562,
+      "high": 1.07567,
+      "low": 1.07543,
+      "close": 1.07543
+    },
+    {
+      "sourceIndex": 23154,
+      "sourceDate": "2023.09.13 01:30:00",
+      "time": 1694568600,
+      "open": 1.07543,
+      "high": 1.07562,
+      "low": 1.07542,
+      "close": 1.07554
+    },
+    {
+      "sourceIndex": 23155,
+      "sourceDate": "2023.09.13 01:45:00",
+      "time": 1694569500,
+      "open": 1.07556,
+      "high": 1.07561,
+      "low": 1.07552,
+      "close": 1.07557
+    },
+    {
+      "sourceIndex": 23156,
+      "sourceDate": "2023.09.13 02:00:00",
+      "time": 1694570400,
+      "open": 1.07558,
+      "high": 1.07569,
+      "low": 1.07545,
+      "close": 1.07556
+    },
+    {
+      "sourceIndex": 23157,
+      "sourceDate": "2023.09.13 02:15:00",
+      "time": 1694571300,
+      "open": 1.07558,
+      "high": 1.07579,
+      "low": 1.07557,
+      "close": 1.07562
+    },
+    {
+      "sourceIndex": 23158,
+      "sourceDate": "2023.09.13 02:30:00",
+      "time": 1694572200,
+      "open": 1.07562,
+      "high": 1.07568,
+      "low": 1.07535,
+      "close": 1.07546
+    },
+    {
+      "sourceIndex": 23159,
+      "sourceDate": "2023.09.13 02:45:00",
+      "time": 1694573100,
+      "open": 1.07547,
+      "high": 1.07568,
+      "low": 1.07523,
+      "close": 1.07528
+    },
+    {
+      "sourceIndex": 23160,
+      "sourceDate": "2023.09.13 03:00:00",
+      "time": 1694574000,
+      "open": 1.07528,
+      "high": 1.07641,
+      "low": 1.07527,
+      "close": 1.07614
+    },
+    {
+      "sourceIndex": 23161,
+      "sourceDate": "2023.09.13 03:15:00",
+      "time": 1694574900,
+      "open": 1.07613,
+      "high": 1.07618,
+      "low": 1.07569,
+      "close": 1.07575
+    },
+    {
+      "sourceIndex": 23162,
+      "sourceDate": "2023.09.13 03:30:00",
+      "time": 1694575800,
+      "open": 1.07575,
+      "high": 1.0762,
+      "low": 1.07575,
+      "close": 1.07612
+    },
+    {
+      "sourceIndex": 23163,
+      "sourceDate": "2023.09.13 03:45:00",
+      "time": 1694576700,
+      "open": 1.07612,
+      "high": 1.07629,
+      "low": 1.07584,
+      "close": 1.0759
+    },
+    {
+      "sourceIndex": 23164,
+      "sourceDate": "2023.09.13 04:00:00",
+      "time": 1694577600,
+      "open": 1.0759,
+      "high": 1.07616,
+      "low": 1.07577,
+      "close": 1.07609
+    },
+    {
+      "sourceIndex": 23165,
+      "sourceDate": "2023.09.13 04:15:00",
+      "time": 1694578500,
+      "open": 1.07609,
+      "high": 1.07647,
+      "low": 1.07593,
+      "close": 1.07606
+    },
+    {
+      "sourceIndex": 23166,
+      "sourceDate": "2023.09.13 04:30:00",
+      "time": 1694579400,
+      "open": 1.07604,
+      "high": 1.07614,
+      "low": 1.07563,
+      "close": 1.07564
+    },
+    {
+      "sourceIndex": 23167,
+      "sourceDate": "2023.09.13 04:45:00",
+      "time": 1694580300,
+      "open": 1.07565,
+      "high": 1.07584,
+      "low": 1.07557,
+      "close": 1.07576
+    },
+    {
+      "sourceIndex": 23168,
+      "sourceDate": "2023.09.13 05:00:00",
+      "time": 1694581200,
+      "open": 1.07577,
+      "high": 1.07598,
+      "low": 1.07505,
+      "close": 1.07512
+    },
+    {
+      "sourceIndex": 23169,
+      "sourceDate": "2023.09.13 05:15:00",
+      "time": 1694582100,
+      "open": 1.07512,
+      "high": 1.07537,
+      "low": 1.07483,
+      "close": 1.07504
+    },
+    {
+      "sourceIndex": 23170,
+      "sourceDate": "2023.09.13 05:30:00",
+      "time": 1694583000,
+      "open": 1.075,
+      "high": 1.07505,
+      "low": 1.07451,
+      "close": 1.07459
+    },
+    {
+      "sourceIndex": 23171,
+      "sourceDate": "2023.09.13 05:45:00",
+      "time": 1694583900,
+      "open": 1.07459,
+      "high": 1.07486,
+      "low": 1.07447,
+      "close": 1.07466
+    },
+    {
+      "sourceIndex": 23172,
+      "sourceDate": "2023.09.13 06:00:00",
+      "time": 1694584800,
+      "open": 1.07467,
+      "high": 1.07489,
+      "low": 1.07458,
+      "close": 1.07488
+    },
+    {
+      "sourceIndex": 23173,
+      "sourceDate": "2023.09.13 06:15:00",
+      "time": 1694585700,
+      "open": 1.07488,
+      "high": 1.07488,
+      "low": 1.07444,
+      "close": 1.07464
+    },
+    {
+      "sourceIndex": 23174,
+      "sourceDate": "2023.09.13 06:30:00",
+      "time": 1694586600,
+      "open": 1.07464,
+      "high": 1.075,
+      "low": 1.07463,
+      "close": 1.07477
+    },
+    {
+      "sourceIndex": 23175,
+      "sourceDate": "2023.09.13 06:45:00",
+      "time": 1694587500,
+      "open": 1.07477,
+      "high": 1.07486,
+      "low": 1.07467,
+      "close": 1.07471
+    },
+    {
+      "sourceIndex": 23176,
+      "sourceDate": "2023.09.13 07:00:00",
+      "time": 1694588400,
+      "open": 1.07471,
+      "high": 1.07478,
+      "low": 1.07465,
+      "close": 1.07469
+    },
+    {
+      "sourceIndex": 23177,
+      "sourceDate": "2023.09.13 07:15:00",
+      "time": 1694589300,
+      "open": 1.07469,
+      "high": 1.07484,
+      "low": 1.07463,
+      "close": 1.07482
+    },
+    {
+      "sourceIndex": 23178,
+      "sourceDate": "2023.09.13 07:30:00",
+      "time": 1694590200,
+      "open": 1.07482,
+      "high": 1.075,
+      "low": 1.07472,
+      "close": 1.07499
+    },
+    {
+      "sourceIndex": 23179,
+      "sourceDate": "2023.09.13 07:45:00",
+      "time": 1694591100,
+      "open": 1.07499,
+      "high": 1.07535,
+      "low": 1.07496,
+      "close": 1.07524
+    },
+    {
+      "sourceIndex": 23180,
+      "sourceDate": "2023.09.13 08:00:00",
+      "time": 1694592000,
+      "open": 1.07524,
+      "high": 1.07547,
+      "low": 1.07496,
+      "close": 1.07504
+    },
+    {
+      "sourceIndex": 23181,
+      "sourceDate": "2023.09.13 08:15:00",
+      "time": 1694592900,
+      "open": 1.07502,
+      "high": 1.07504,
+      "low": 1.07462,
+      "close": 1.07468
+    },
+    {
+      "sourceIndex": 23182,
+      "sourceDate": "2023.09.13 08:30:00",
+      "time": 1694593800,
+      "open": 1.07468,
+      "high": 1.07485,
+      "low": 1.07439,
+      "close": 1.07439
+    },
+    {
+      "sourceIndex": 23183,
+      "sourceDate": "2023.09.13 08:45:00",
+      "time": 1694594700,
+      "open": 1.07438,
+      "high": 1.07449,
+      "low": 1.07417,
+      "close": 1.07444
+    },
+    {
+      "sourceIndex": 23184,
+      "sourceDate": "2023.09.13 09:00:00",
+      "time": 1694595600,
+      "open": 1.07444,
+      "high": 1.07447,
+      "low": 1.07387,
+      "close": 1.07402
+    },
+    {
+      "sourceIndex": 23185,
+      "sourceDate": "2023.09.13 09:15:00",
+      "time": 1694596500,
+      "open": 1.07402,
+      "high": 1.07406,
+      "low": 1.07358,
+      "close": 1.07382
+    },
+    {
+      "sourceIndex": 23186,
+      "sourceDate": "2023.09.13 09:30:00",
+      "time": 1694597400,
+      "open": 1.07382,
+      "high": 1.07422,
+      "low": 1.07349,
+      "close": 1.0742
+    },
+    {
+      "sourceIndex": 23187,
+      "sourceDate": "2023.09.13 09:45:00",
+      "time": 1694598300,
+      "open": 1.0742,
+      "high": 1.07472,
+      "low": 1.07377,
+      "close": 1.07384
+    },
+    {
+      "sourceIndex": 23188,
+      "sourceDate": "2023.09.13 10:00:00",
+      "time": 1694599200,
+      "open": 1.07384,
+      "high": 1.07385,
+      "low": 1.07312,
+      "close": 1.07359
+    },
+    {
+      "sourceIndex": 23189,
+      "sourceDate": "2023.09.13 10:15:00",
+      "time": 1694600100,
+      "open": 1.07357,
+      "high": 1.07445,
+      "low": 1.07352,
+      "close": 1.07434
+    },
+    {
+      "sourceIndex": 23190,
+      "sourceDate": "2023.09.13 10:30:00",
+      "time": 1694601000,
+      "open": 1.07434,
+      "high": 1.07465,
+      "low": 1.07407,
+      "close": 1.07433
+    },
+    {
+      "sourceIndex": 23191,
+      "sourceDate": "2023.09.13 10:45:00",
+      "time": 1694601900,
+      "open": 1.07433,
+      "high": 1.0749,
+      "low": 1.07425,
+      "close": 1.07439
+    },
+    {
+      "sourceIndex": 23192,
+      "sourceDate": "2023.09.13 11:00:00",
+      "time": 1694602800,
+      "open": 1.07438,
+      "high": 1.07449,
+      "low": 1.07386,
+      "close": 1.07409
+    },
+    {
+      "sourceIndex": 23193,
+      "sourceDate": "2023.09.13 11:15:00",
+      "time": 1694603700,
+      "open": 1.07409,
+      "high": 1.07448,
+      "low": 1.07379,
+      "close": 1.07429
+    },
+    {
+      "sourceIndex": 23194,
+      "sourceDate": "2023.09.13 11:30:00",
+      "time": 1694604600,
+      "open": 1.07429,
+      "high": 1.07436,
+      "low": 1.07377,
+      "close": 1.07402
+    },
+    {
+      "sourceIndex": 23195,
+      "sourceDate": "2023.09.13 11:45:00",
+      "time": 1694605500,
+      "open": 1.07402,
+      "high": 1.07407,
+      "low": 1.07318,
+      "close": 1.07352
+    },
+    {
+      "sourceIndex": 23196,
+      "sourceDate": "2023.09.13 12:00:00",
+      "time": 1694606400,
+      "open": 1.07352,
+      "high": 1.07398,
+      "low": 1.07333,
+      "close": 1.07359
+    },
+    {
+      "sourceIndex": 23197,
+      "sourceDate": "2023.09.13 12:15:00",
+      "time": 1694607300,
+      "open": 1.07359,
+      "high": 1.07365,
+      "low": 1.07312,
+      "close": 1.07318
+    },
+    {
+      "sourceIndex": 23198,
+      "sourceDate": "2023.09.13 12:30:00",
+      "time": 1694608200,
+      "open": 1.07318,
+      "high": 1.07344,
+      "low": 1.07298,
+      "close": 1.07299
+    },
+    {
+      "sourceIndex": 23199,
+      "sourceDate": "2023.09.13 12:45:00",
+      "time": 1694609100,
+      "open": 1.07299,
+      "high": 1.07329,
+      "low": 1.07289,
+      "close": 1.073
+    },
+    {
+      "sourceIndex": 23200,
+      "sourceDate": "2023.09.13 13:00:00",
+      "time": 1694610000,
+      "open": 1.073,
+      "high": 1.07325,
+      "low": 1.07286,
+      "close": 1.07317
+    },
+    {
+      "sourceIndex": 23201,
+      "sourceDate": "2023.09.13 13:15:00",
+      "time": 1694610900,
+      "open": 1.07317,
+      "high": 1.07372,
+      "low": 1.07316,
+      "close": 1.0737
+    },
+    {
+      "sourceIndex": 23202,
+      "sourceDate": "2023.09.13 13:30:00",
+      "time": 1694611800,
+      "open": 1.07371,
+      "high": 1.07379,
+      "low": 1.07324,
+      "close": 1.0733
+    },
+    {
+      "sourceIndex": 23203,
+      "sourceDate": "2023.09.13 13:45:00",
+      "time": 1694612700,
+      "open": 1.0733,
+      "high": 1.07381,
+      "low": 1.07312,
+      "close": 1.07377
+    },
+    {
+      "sourceIndex": 23204,
+      "sourceDate": "2023.09.13 14:00:00",
+      "time": 1694613600,
+      "open": 1.07377,
+      "high": 1.07388,
+      "low": 1.07302,
+      "close": 1.07316
+    },
+    {
+      "sourceIndex": 23205,
+      "sourceDate": "2023.09.13 14:15:00",
+      "time": 1694614500,
+      "open": 1.07316,
+      "high": 1.07363,
+      "low": 1.07304,
+      "close": 1.0736
+    },
+    {
+      "sourceIndex": 23206,
+      "sourceDate": "2023.09.13 14:30:00",
+      "time": 1694615400,
+      "open": 1.0736,
+      "high": 1.07397,
+      "low": 1.07354,
+      "close": 1.07368
+    },
+    {
+      "sourceIndex": 23207,
+      "sourceDate": "2023.09.13 14:45:00",
+      "time": 1694616300,
+      "open": 1.07368,
+      "high": 1.07409,
+      "low": 1.07362,
+      "close": 1.07367
+    },
+    {
+      "sourceIndex": 23208,
+      "sourceDate": "2023.09.13 15:00:00",
+      "time": 1694617200,
+      "open": 1.07366,
+      "high": 1.07374,
+      "low": 1.07303,
+      "close": 1.07319
+    },
+    {
+      "sourceIndex": 23209,
+      "sourceDate": "2023.09.13 15:15:00",
+      "time": 1694618100,
+      "open": 1.07318,
+      "high": 1.07433,
+      "low": 1.0729,
+      "close": 1.07379
+    },
+    {
+      "sourceIndex": 23210,
+      "sourceDate": "2023.09.13 15:30:00",
+      "time": 1694619000,
+      "open": 1.0736,
+      "high": 1.07604,
+      "low": 1.07107,
+      "close": 1.07428
+    },
+    {
+      "sourceIndex": 23211,
+      "sourceDate": "2023.09.13 15:45:00",
+      "time": 1694619900,
+      "open": 1.07428,
+      "high": 1.07618,
+      "low": 1.07327,
+      "close": 1.07479
+    },
+    {
+      "sourceIndex": 23212,
+      "sourceDate": "2023.09.13 16:00:00",
+      "time": 1694620800,
+      "open": 1.07479,
+      "high": 1.07537,
+      "low": 1.07293,
+      "close": 1.07343
+    },
+    {
+      "sourceIndex": 23213,
+      "sourceDate": "2023.09.13 16:15:00",
+      "time": 1694621700,
+      "open": 1.07343,
+      "high": 1.0752,
+      "low": 1.07299,
+      "close": 1.07447
+    },
+    {
+      "sourceIndex": 23214,
+      "sourceDate": "2023.09.13 16:30:00",
+      "time": 1694622600,
+      "open": 1.07449,
+      "high": 1.0756,
+      "low": 1.0744,
+      "close": 1.07463
+    },
+    {
+      "sourceIndex": 23215,
+      "sourceDate": "2023.09.13 16:45:00",
+      "time": 1694623500,
+      "open": 1.07463,
+      "high": 1.07474,
+      "low": 1.07351,
+      "close": 1.07387
+    },
+    {
+      "sourceIndex": 23216,
+      "sourceDate": "2023.09.13 17:00:00",
+      "time": 1694624400,
+      "open": 1.07389,
+      "high": 1.07392,
+      "low": 1.07272,
+      "close": 1.07339
+    },
+    {
+      "sourceIndex": 23217,
+      "sourceDate": "2023.09.13 17:15:00",
+      "time": 1694625300,
+      "open": 1.07338,
+      "high": 1.07367,
+      "low": 1.07301,
+      "close": 1.07312
+    },
+    {
+      "sourceIndex": 23218,
+      "sourceDate": "2023.09.13 17:30:00",
+      "time": 1694626200,
+      "open": 1.07313,
+      "high": 1.07427,
+      "low": 1.07304,
+      "close": 1.07403
+    },
+    {
+      "sourceIndex": 23219,
+      "sourceDate": "2023.09.13 17:45:00",
+      "time": 1694627100,
+      "open": 1.07403,
+      "high": 1.0741,
+      "low": 1.07324,
+      "close": 1.0738
+    },
+    {
+      "sourceIndex": 23220,
+      "sourceDate": "2023.09.13 18:00:00",
+      "time": 1694628000,
+      "open": 1.07379,
+      "high": 1.07428,
+      "low": 1.07356,
+      "close": 1.07407
+    },
+    {
+      "sourceIndex": 23221,
+      "sourceDate": "2023.09.13 18:15:00",
+      "time": 1694628900,
+      "open": 1.07408,
+      "high": 1.0745,
+      "low": 1.07407,
+      "close": 1.07432
+    },
+    {
+      "sourceIndex": 23222,
+      "sourceDate": "2023.09.13 18:30:00",
+      "time": 1694629800,
+      "open": 1.07432,
+      "high": 1.07437,
+      "low": 1.07325,
+      "close": 1.07338
+    },
+    {
+      "sourceIndex": 23223,
+      "sourceDate": "2023.09.13 18:45:00",
+      "time": 1694630700,
+      "open": 1.07338,
+      "high": 1.0737,
+      "low": 1.07314,
+      "close": 1.07358
+    },
+    {
+      "sourceIndex": 23224,
+      "sourceDate": "2023.09.13 19:00:00",
+      "time": 1694631600,
+      "open": 1.07358,
+      "high": 1.07393,
+      "low": 1.07348,
+      "close": 1.07373
+    },
+    {
+      "sourceIndex": 23225,
+      "sourceDate": "2023.09.13 19:15:00",
+      "time": 1694632500,
+      "open": 1.07374,
+      "high": 1.0746,
+      "low": 1.07369,
+      "close": 1.07444
+    },
+    {
+      "sourceIndex": 23226,
+      "sourceDate": "2023.09.13 19:30:00",
+      "time": 1694633400,
+      "open": 1.07445,
+      "high": 1.07467,
+      "low": 1.07392,
+      "close": 1.07402
+    },
+    {
+      "sourceIndex": 23227,
+      "sourceDate": "2023.09.13 19:45:00",
+      "time": 1694634300,
+      "open": 1.07401,
+      "high": 1.07433,
+      "low": 1.0739,
+      "close": 1.07408
+    },
+    {
+      "sourceIndex": 23228,
+      "sourceDate": "2023.09.13 20:00:00",
+      "time": 1694635200,
+      "open": 1.07407,
+      "high": 1.07435,
+      "low": 1.07375,
+      "close": 1.07423
+    },
+    {
+      "sourceIndex": 23229,
+      "sourceDate": "2023.09.13 20:15:00",
+      "time": 1694636100,
+      "open": 1.07423,
+      "high": 1.07469,
+      "low": 1.07417,
+      "close": 1.07434
+    },
+    {
+      "sourceIndex": 23230,
+      "sourceDate": "2023.09.13 20:30:00",
+      "time": 1694637000,
+      "open": 1.07434,
+      "high": 1.07487,
+      "low": 1.07434,
+      "close": 1.07477
+    },
+    {
+      "sourceIndex": 23231,
+      "sourceDate": "2023.09.13 20:45:00",
+      "time": 1694637900,
+      "open": 1.07477,
+      "high": 1.07492,
+      "low": 1.07433,
+      "close": 1.07447
+    },
+    {
+      "sourceIndex": 23232,
+      "sourceDate": "2023.09.13 21:00:00",
+      "time": 1694638800,
+      "open": 1.07447,
+      "high": 1.07462,
+      "low": 1.07396,
+      "close": 1.07405
+    },
+    {
+      "sourceIndex": 23233,
+      "sourceDate": "2023.09.13 21:15:00",
+      "time": 1694639700,
+      "open": 1.07405,
+      "high": 1.0743,
+      "low": 1.07385,
+      "close": 1.07394
+    },
+    {
+      "sourceIndex": 23234,
+      "sourceDate": "2023.09.13 21:30:00",
+      "time": 1694640600,
+      "open": 1.07394,
+      "high": 1.07398,
+      "low": 1.07362,
+      "close": 1.07363
+    },
+    {
+      "sourceIndex": 23235,
+      "sourceDate": "2023.09.13 21:45:00",
+      "time": 1694641500,
+      "open": 1.07362,
+      "high": 1.07368,
+      "low": 1.0732,
+      "close": 1.07321
+    },
+    {
+      "sourceIndex": 23236,
+      "sourceDate": "2023.09.13 22:00:00",
+      "time": 1694642400,
+      "open": 1.07322,
+      "high": 1.07324,
+      "low": 1.07284,
+      "close": 1.07291
+    },
+    {
+      "sourceIndex": 23237,
+      "sourceDate": "2023.09.13 22:15:00",
+      "time": 1694643300,
+      "open": 1.0729,
+      "high": 1.07308,
+      "low": 1.0728,
+      "close": 1.07293
+    },
+    {
+      "sourceIndex": 23238,
+      "sourceDate": "2023.09.13 22:30:00",
+      "time": 1694644200,
+      "open": 1.07293,
+      "high": 1.07323,
+      "low": 1.07289,
+      "close": 1.07313
+    },
+    {
+      "sourceIndex": 23239,
+      "sourceDate": "2023.09.13 22:45:00",
+      "time": 1694645100,
+      "open": 1.07312,
+      "high": 1.07327,
+      "low": 1.07298,
+      "close": 1.07319
+    },
+    {
+      "sourceIndex": 23240,
+      "sourceDate": "2023.09.13 23:00:00",
+      "time": 1694646000,
+      "open": 1.07319,
+      "high": 1.0732,
+      "low": 1.07309,
+      "close": 1.07315
+    },
+    {
+      "sourceIndex": 23241,
+      "sourceDate": "2023.09.13 23:15:00",
+      "time": 1694646900,
+      "open": 1.07315,
+      "high": 1.07319,
+      "low": 1.07304,
+      "close": 1.07312
+    },
+    {
+      "sourceIndex": 23242,
+      "sourceDate": "2023.09.13 23:30:00",
+      "time": 1694647800,
+      "open": 1.07309,
+      "high": 1.07313,
+      "low": 1.07293,
+      "close": 1.07303
+    },
+    {
+      "sourceIndex": 23243,
+      "sourceDate": "2023.09.13 23:45:00",
+      "time": 1694648700,
+      "open": 1.07304,
+      "high": 1.07306,
+      "low": 1.07283,
+      "close": 1.07283
+    },
+    {
+      "sourceIndex": 23244,
+      "sourceDate": "2023.09.14 00:00:00",
+      "time": 1694649600,
+      "open": 1.07281,
+      "high": 1.07293,
+      "low": 1.07269,
+      "close": 1.07282
+    },
+    {
+      "sourceIndex": 23245,
+      "sourceDate": "2023.09.14 00:15:00",
+      "time": 1694650500,
+      "open": 1.07282,
+      "high": 1.07292,
+      "low": 1.07275,
+      "close": 1.07288
+    },
+    {
+      "sourceIndex": 23246,
+      "sourceDate": "2023.09.14 00:30:00",
+      "time": 1694651400,
+      "open": 1.07288,
+      "high": 1.07298,
+      "low": 1.07276,
+      "close": 1.07289
+    },
+    {
+      "sourceIndex": 23247,
+      "sourceDate": "2023.09.14 00:45:00",
+      "time": 1694652300,
+      "open": 1.07289,
+      "high": 1.07303,
+      "low": 1.0728,
+      "close": 1.07289
+    },
+    {
+      "sourceIndex": 23248,
+      "sourceDate": "2023.09.14 01:00:00",
+      "time": 1694653200,
+      "open": 1.07289,
+      "high": 1.07333,
+      "low": 1.07283,
+      "close": 1.07323
+    },
+    {
+      "sourceIndex": 23249,
+      "sourceDate": "2023.09.14 01:15:00",
+      "time": 1694654100,
+      "open": 1.07323,
+      "high": 1.07336,
+      "low": 1.07319,
+      "close": 1.07332
+    },
+    {
+      "sourceIndex": 23250,
+      "sourceDate": "2023.09.14 01:30:00",
+      "time": 1694655000,
+      "open": 1.07331,
+      "high": 1.07341,
+      "low": 1.07314,
+      "close": 1.07331
+    },
+    {
+      "sourceIndex": 23251,
+      "sourceDate": "2023.09.14 01:45:00",
+      "time": 1694655900,
+      "open": 1.07331,
+      "high": 1.07332,
+      "low": 1.07313,
+      "close": 1.0733
+    },
+    {
+      "sourceIndex": 23252,
+      "sourceDate": "2023.09.14 02:00:00",
+      "time": 1694656800,
+      "open": 1.07329,
+      "high": 1.07331,
+      "low": 1.07301,
+      "close": 1.07321
+    },
+    {
+      "sourceIndex": 23253,
+      "sourceDate": "2023.09.14 02:15:00",
+      "time": 1694657700,
+      "open": 1.07322,
+      "high": 1.07336,
+      "low": 1.07322,
+      "close": 1.07326
+    },
+    {
+      "sourceIndex": 23254,
+      "sourceDate": "2023.09.14 02:30:00",
+      "time": 1694658600,
+      "open": 1.07326,
+      "high": 1.07338,
+      "low": 1.07325,
+      "close": 1.0733
+    },
+    {
+      "sourceIndex": 23255,
+      "sourceDate": "2023.09.14 02:45:00",
+      "time": 1694659500,
+      "open": 1.0733,
+      "high": 1.07342,
+      "low": 1.07319,
+      "close": 1.07324
+    },
+    {
+      "sourceIndex": 23256,
+      "sourceDate": "2023.09.14 03:00:00",
+      "time": 1694660400,
+      "open": 1.07325,
+      "high": 1.07334,
+      "low": 1.07301,
+      "close": 1.07312
+    },
+    {
+      "sourceIndex": 23257,
+      "sourceDate": "2023.09.14 03:15:00",
+      "time": 1694661300,
+      "open": 1.07311,
+      "high": 1.07348,
+      "low": 1.07311,
+      "close": 1.07347
+    },
+    {
+      "sourceIndex": 23258,
+      "sourceDate": "2023.09.14 03:30:00",
+      "time": 1694662200,
+      "open": 1.07344,
+      "high": 1.07363,
+      "low": 1.07326,
+      "close": 1.07362
+    },
+    {
+      "sourceIndex": 23259,
+      "sourceDate": "2023.09.14 03:45:00",
+      "time": 1694663100,
+      "open": 1.07363,
+      "high": 1.0742,
+      "low": 1.07363,
+      "close": 1.07396
+    },
+    {
+      "sourceIndex": 23260,
+      "sourceDate": "2023.09.14 04:00:00",
+      "time": 1694664000,
+      "open": 1.07398,
+      "high": 1.07414,
+      "low": 1.0738,
+      "close": 1.07388
+    },
+    {
+      "sourceIndex": 23261,
+      "sourceDate": "2023.09.14 04:15:00",
+      "time": 1694664900,
+      "open": 1.07392,
+      "high": 1.07398,
+      "low": 1.07351,
+      "close": 1.07359
+    },
+    {
+      "sourceIndex": 23262,
+      "sourceDate": "2023.09.14 04:30:00",
+      "time": 1694665800,
+      "open": 1.07365,
+      "high": 1.07408,
+      "low": 1.07353,
+      "close": 1.07403
+    },
+    {
+      "sourceIndex": 23263,
+      "sourceDate": "2023.09.14 04:45:00",
+      "time": 1694666700,
+      "open": 1.07402,
+      "high": 1.07433,
+      "low": 1.07368,
+      "close": 1.07372
+    },
+    {
+      "sourceIndex": 23264,
+      "sourceDate": "2023.09.14 05:00:00",
+      "time": 1694667600,
+      "open": 1.0737,
+      "high": 1.07378,
+      "low": 1.07324,
+      "close": 1.07328
+    },
+    {
+      "sourceIndex": 23265,
+      "sourceDate": "2023.09.14 05:15:00",
+      "time": 1694668500,
+      "open": 1.07328,
+      "high": 1.07372,
+      "low": 1.07317,
+      "close": 1.07372
+    },
+    {
+      "sourceIndex": 23266,
+      "sourceDate": "2023.09.14 05:30:00",
+      "time": 1694669400,
+      "open": 1.07372,
+      "high": 1.07386,
+      "low": 1.07363,
+      "close": 1.07378
+    }
+  ],
+  "evidence": [
+    {
+      "id": "structure-bearish-bos",
+      "label": "Confirmed bearish structure break",
+      "detector": "swing_highs_lows(swing_length=5) marks 23173 as a swing low; bos_choch marks a bearish BOS when candle 23182 closes below 1.07444.",
+      "governed": "A bearish BOS is a close below a confirmed swing low while the prevailing leg is bearish. The event is continuation, not CHOCH.",
+      "reconciliation": "partial",
+      "takeaway": "The close confirms the break; the upstream symmetric swing window is useful evidence but does not equal the wiki\u2019s three-bar swing rule.",
+      "definitionPaths": [
+        "concepts/01-market-structure/swing-low.md",
+        "concepts/01-market-structure/bos-bearish.md",
+        "concepts/01-market-structure/choch-bearish.md"
+      ],
+      "annotations": [
+        {
+          "kind": "level",
+          "fromTime": 1694585700,
+          "toTime": 1694593800,
+          "price": 1.07444,
+          "label": "SWING LOW / BOS LEVEL",
+          "tone": "neutral",
+          "dash": true
+        }
+      ],
+      "markers": [
+        {
+          "time": 1694578500,
+          "position": "aboveBar",
+          "shape": "arrowDown",
+          "text": "SWING HIGH",
+          "tone": "muted"
+        },
+        {
+          "time": 1694585700,
+          "position": "belowBar",
+          "shape": "arrowUp",
+          "text": "SWING LOW",
+          "tone": "neutral"
+        },
+        {
+          "time": 1694593800,
+          "position": "belowBar",
+          "shape": "arrowDown",
+          "text": "CLOSE BREAK / BOS",
+          "tone": "signal"
+        }
+      ]
+    },
+    {
+      "id": "sell-side-liquidity-pool",
+      "label": "Sell-side liquidity pool",
+      "detector": "liquidity(range_percent=0.01) groups the lows from source index 23144 through 23188 at level 1.07294.",
+      "governed": "A liquidity pool is a concentration of resting orders around repeated or otherwise obvious price references. The tolerance is a detector parameter, not a universal ICT constant.",
+      "reconciliation": "partial",
+      "takeaway": "Treat the repeated lows as a mapped pool, then wait for later price behavior before naming a sweep or break.",
+      "definitionPaths": [
+        "concepts/02-liquidity/liquidity-pool.md"
+      ],
+      "annotations": [
+        {
+          "kind": "level",
+          "fromTime": 1694559600,
+          "toTime": 1694619000,
+          "price": 1.07294,
+          "label": "SELL-SIDE LIQUIDITY 1.07294",
+          "tone": "neutral",
+          "dash": true
+        }
+      ],
+      "markers": [
+        {
+          "time": 1694559600,
+          "position": "belowBar",
+          "shape": "circle",
+          "text": "POOL ORIGIN",
+          "tone": "muted"
+        },
+        {
+          "time": 1694599200,
+          "position": "belowBar",
+          "shape": "circle",
+          "text": "REPEATED LOW",
+          "tone": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "breach-without-close-back",
+      "label": "Detector breach without governed sweep confirmation",
+      "detector": "The upstream Liquidity.Swept field records source index 23185 after price breaches the 1.074835 sell-side level.",
+      "governed": "The candle closes at 1.07382, still below the level. It does not close back above the swept sell-side range, so this is a breach without governed sweep confirmation.",
+      "reconciliation": "divergent",
+      "takeaway": "A wick or range excursion is not enough: the close determines whether the event rejected the level or accepted beyond it.",
+      "definitionPaths": [
+        "concepts/02-liquidity/liquidity-sweep.md"
+      ],
+      "annotations": [
+        {
+          "kind": "level",
+          "fromTime": 1694573100,
+          "toTime": 1694596500,
+          "price": 1.074835,
+          "label": "RAW DETECTOR LEVEL 1.074835",
+          "tone": "muted",
+          "dash": true
+        }
+      ],
+      "markers": [
+        {
+          "time": 1694596500,
+          "position": "belowBar",
+          "shape": "arrowDown",
+          "text": "BREACH / NO CLOSE-BACK",
+          "tone": "signal"
+        }
+      ]
+    },
+    {
+      "id": "confirmed-sell-side-sweep",
+      "label": "Governed sell-side sweep confirmation",
+      "detector": "The upstream detector records source index 23210 as the breach of the 1.07294 sell-side pool.",
+      "governed": "The candle trades down to 1.07107 and closes back above the mapped level at 1.07428. This example satisfies the governed close-back confirmation.",
+      "reconciliation": "aligned",
+      "takeaway": "The later event demonstrates the missing condition: price breaches the pool and then closes back inside the prior range.",
+      "definitionPaths": [
+        "concepts/02-liquidity/liquidity-pool.md",
+        "concepts/02-liquidity/liquidity-sweep.md"
+      ],
+      "annotations": [
+        {
+          "kind": "level",
+          "fromTime": 1694559600,
+          "toTime": 1694619000,
+          "price": 1.07294,
+          "label": "GOVERNED SWEEP LEVEL",
+          "tone": "neutral",
+          "dash": true
+        }
+      ],
+      "markers": [
+        {
+          "time": 1694619000,
+          "position": "belowBar",
+          "shape": "arrowUp",
+          "text": "CLOSE-BACK / CONFIRMED",
+          "tone": "signal"
+        }
+      ]
+    },
+    {
+      "id": "bullish-displacement-fvg",
+      "label": "Bullish displacement and fair value gap",
+      "detector": "fvg() marks source index 23145 with Bottom 1.07291, Top 1.07411, and first-touch MitigatedIndex 23184.",
+      "governed": "The three-candle wick gap accompanies an impulsive candle that closes through prior structure, so this bounded example satisfies both imbalance and displacement evidence.",
+      "reconciliation": "aligned",
+      "takeaway": "The gap is the price geometry; displacement and the structure close supply the context needed to interpret it.",
+      "definitionPaths": [
+        "concepts/06-fair-value-gaps/fair-value-gap.md",
+        "concepts/09-displacement/displacement-and-fvg.md"
+      ],
+      "annotations": [
+        {
+          "kind": "zone",
+          "fromTime": 1694560500,
+          "toTime": 1694599200,
+          "top": 1.07411,
+          "bottom": 1.07291,
+          "label": "BULLISH FVG",
+          "tone": "neutral",
+          "hatch": true
+        },
+        {
+          "kind": "level",
+          "fromTime": 1694560500,
+          "toTime": 1694599200,
+          "price": 1.07351,
+          "label": "CE 50%",
+          "tone": "muted",
+          "dash": true
+        }
+      ],
+      "markers": [
+        {
+          "time": 1694560500,
+          "position": "aboveBar",
+          "shape": "arrowUp",
+          "text": "DISPLACEMENT + FVG",
+          "tone": "signal"
+        }
+      ]
+    },
+    {
+      "id": "order-block-candidate-comparison",
+      "label": "Community order-block candidate versus governed origin candle",
+      "detector": "ob() marks source index 23165 as a bearish order block from 1.07593 to 1.07647. Its fixture volume fields are zero and carry no strength information.",
+      "governed": "The governed bearish origin candidate is the last bullish candle body at 23164 before bearish displacement and the later close through structure. The detector\u2019s swing candle and full-wick zone are not the same definition.",
+      "reconciliation": "divergent",
+      "takeaway": "An order-block label must preserve candle direction, origin, displacement, and structure-break criteria; detector output is only a candidate.",
+      "definitionPaths": [
+        "concepts/07-order-blocks/bearish-order-block.md",
+        "concepts/09-displacement/displacement-and-fvg.md"
+      ],
+      "annotations": [
+        {
+          "kind": "zone",
+          "fromTime": 1694578500,
+          "toTime": 1694593800,
+          "top": 1.07647,
+          "bottom": 1.07593,
+          "label": "UPSTREAM OB CANDIDATE",
+          "tone": "muted",
+          "hatch": true
+        },
+        {
+          "kind": "zone",
+          "fromTime": 1694577600,
+          "toTime": 1694593800,
+          "top": 1.07609,
+          "bottom": 1.0759,
+          "label": "GOVERNED BODY CANDIDATE",
+          "tone": "signal",
+          "hatch": false
+        }
+      ],
+      "markers": [
+        {
+          "time": 1694577600,
+          "position": "aboveBar",
+          "shape": "square",
+          "text": "LAST BULLISH BODY",
+          "tone": "signal"
+        },
+        {
+          "time": 1694578500,
+          "position": "aboveBar",
+          "shape": "circle",
+          "text": "UPSTREAM SWING CANDLE",
+          "tone": "muted"
+        }
+      ]
+    },
+    {
+      "id": "fvg-mitigation-thresholds",
+      "label": "First touch versus consequent encroachment",
+      "detector": "The upstream FVG marks source index 23184 as mitigated when price first touches the 1.07291\u20131.07411 zone.",
+      "governed": "The repository\u2019s default FVG mitigation threshold is consequent encroachment at 1.07351. The first candle to reach that midpoint is source index 23188.",
+      "reconciliation": "divergent",
+      "takeaway": "Fresh, first touch, and CE mitigation are separate lifecycle states; calling all three \u201cmitigated\u201d hides useful information.",
+      "definitionPaths": [
+        "concepts/06-fair-value-gaps/fair-value-gap.md",
+        "concepts/18-mitigation/mitigation-definition.md"
+      ],
+      "annotations": [
+        {
+          "kind": "zone",
+          "fromTime": 1694560500,
+          "toTime": 1694599200,
+          "top": 1.07411,
+          "bottom": 1.07291,
+          "label": "FVG LIFECYCLE",
+          "tone": "neutral",
+          "hatch": true
+        },
+        {
+          "kind": "level",
+          "fromTime": 1694560500,
+          "toTime": 1694599200,
+          "price": 1.07351,
+          "label": "GOVERNED CE 1.07351",
+          "tone": "signal",
+          "dash": true
+        }
+      ],
+      "markers": [
+        {
+          "time": 1694595600,
+          "position": "belowBar",
+          "shape": "circle",
+          "text": "UPSTREAM FIRST TOUCH",
+          "tone": "muted"
+        },
+        {
+          "time": 1694599200,
+          "position": "belowBar",
+          "shape": "arrowDown",
+          "text": "GOVERNED CE",
+          "tone": "signal"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "number": 1,
+      "slug": "structure",
+      "shortTitle": "Structure",
+      "title": "Reference structure",
+      "summary": "Start with confirmed swings and the prevailing leg before assigning meaning to later price events.",
+      "evidenceIds": [
+        "structure-bearish-bos"
+      ],
+      "range": {
+        "fromTime": 1694566800,
+        "toTime": 1694602800
+      }
+    },
+    {
+      "number": 2,
+      "slug": "pool",
+      "shortTitle": "Pool",
+      "title": "Map the liquidity pool",
+      "summary": "Repeated lows identify a price reference; they do not predict when or how the level will be traded.",
+      "evidenceIds": [
+        "sell-side-liquidity-pool"
+      ],
+      "range": {
+        "fromTime": 1694555100,
+        "toTime": 1694620800
+      }
+    },
+    {
+      "number": 3,
+      "slug": "breach-vs-sweep",
+      "shortTitle": "Breach \u2260 Sweep",
+      "title": "Separate breach from sweep",
+      "summary": "Compare a raw breach that accepts below the level with a later excursion that closes back above it.",
+      "evidenceIds": [
+        "breach-without-close-back",
+        "confirmed-sell-side-sweep"
+      ],
+      "range": {
+        "fromTime": 1694566800,
+        "toTime": 1694628000
+      }
+    },
+    {
+      "number": 4,
+      "slug": "displacement-fvg",
+      "shortTitle": "Displacement / FVG",
+      "title": "Read displacement and imbalance together",
+      "summary": "The three-candle gap defines geometry; displacement and the structure close establish interpretive context.",
+      "evidenceIds": [
+        "bullish-displacement-fvg"
+      ],
+      "range": {
+        "fromTime": 1694555100,
+        "toTime": 1694602800
+      }
+    },
+    {
+      "number": 5,
+      "slug": "bos-choch",
+      "shortTitle": "BOS / CHOCH",
+      "title": "Classify the structure response",
+      "summary": "This window confirms bearish continuation as BOS. CHOCH would require the first break against the prior leg.",
+      "evidenceIds": [
+        "structure-bearish-bos"
+      ],
+      "range": {
+        "fromTime": 1694574000,
+        "toTime": 1694614500
+      }
+    },
+    {
+      "number": 6,
+      "slug": "origin-zone",
+      "shortTitle": "Origin Zone",
+      "title": "Reconcile the origin candle",
+      "summary": "Compare the community swing-candle zone with the governed last-opposing-candle body before displacement and break.",
+      "evidenceIds": [
+        "order-block-candidate-comparison"
+      ],
+      "range": {
+        "fromTime": 1694574000,
+        "toTime": 1694601000
+      }
+    },
+    {
+      "number": 7,
+      "slug": "mitigation",
+      "shortTitle": "Mitigation",
+      "title": "Track the zone lifecycle",
+      "summary": "Keep first touch and consequent encroachment as distinct states instead of collapsing them into one label.",
+      "evidenceIds": [
+        "fvg-mitigation-thresholds"
+      ],
+      "range": {
+        "fromTime": 1694555100,
+        "toTime": 1694602800
+      }
+    }
+  ]
+}

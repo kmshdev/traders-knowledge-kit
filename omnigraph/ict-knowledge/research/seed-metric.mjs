@@ -40,6 +40,19 @@ const authoritativePaths = [
   "SOURCES.md",
   "concepts",
 ];
+const governedRootDocuments = [
+  "AGENTS.md",
+  "CHANGELOG.md",
+  "CONTRIBUTING.md",
+  "GLOSSARY.md",
+  "INDEX.md",
+  "READING-ORDER.md",
+  "README.md",
+  "SOURCES.md",
+  "TEMPLATE.md",
+  "TIMELINE.md",
+  "log.md",
+];
 
 const expectedFailureModes = [
   {
@@ -231,7 +244,9 @@ function createFixture() {
   cpSync(join(repoRoot, "concepts"), join(root, "concepts"), {
     recursive: true,
   });
-  cpSync(join(repoRoot, "SOURCES.md"), join(root, "SOURCES.md"));
+  for (const document of governedRootDocuments) {
+    cpSync(join(repoRoot, document), join(root, document));
+  }
   return root;
 }
 

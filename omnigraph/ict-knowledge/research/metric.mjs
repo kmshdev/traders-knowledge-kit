@@ -627,3 +627,5 @@ const result = {
 };
 
 process.stdout.write(`${JSON.stringify(result)}\n`);
+
+if (!hardGate || score !== result.maxScore) process.exitCode = 1;

@@ -9,25 +9,40 @@
 
 | Type | Records |
 |---|---:|
+| Actor | 4 |
 | Alias | 713 |
 | Category | 32 |
+| Citation | 432 |
 | Concept | 226 |
 | Criterion | 564 |
-| Source | 53 |
+| DocumentSection | 2607 |
+| InformationArtifact | 53 |
+| ProjectionManifest | 1 |
+| Source | 5 |
 | TimeframeApplicability | 10 |
-| WikiDocument | 226 |
+| WikiDocument | 238 |
 
 ## Edge inventory
 
 | Type | Records |
 |---|---:|
+| ActorCataloguedIn | 13 |
 | AppliesAt | 986 |
+| ArtifactAttributedToActor | 53 |
+| ArtifactPublishedBy | 53 |
+| ArtifactRegisteredIn | 53 |
 | CategorizedIn | 226 |
-| CitesSource | 432 |
+| CitationForConcept | 432 |
+| CitationLocatesArtifact | 432 |
+| CitationRecordedInSection | 432 |
+| CitesArtifact | 432 |
+| ContainsSection | 2607 |
 | DocumentsConcept | 226 |
 | HasAlias | 713 |
 | HasCriterion | 564 |
 | ReferencesConcept | 1508 |
+| SectionDescribesConcept | 2488 |
+| SourceCataloguedIn | 13 |
 
 ## Confidence distribution
 
@@ -40,11 +55,32 @@
 
 ## Source coverage
 
-- Registered sources: **53**
-- Cited sources: **37**
-- Uncited sources: **16**
+- Registered information artifacts: **53**
+- Publication sources: **5**
+- Domain actors: **4**
+- Cited information artifacts: **37**
+- Uncited information artifacts: **16**
 - Concepts with sources: **226**
 - Concepts without sources: **0**
+
+## Document coverage
+
+- Governed Markdown documents: **238**
+- Concept documents: **226**
+- Supporting documents: **12**
+- Document sections: **2607**
+- Documents with sections: **238**
+- Documents without sections: **0**
+- Preserved Markdown bytes: **1030580**
+
+## Citation evidence coverage
+
+- Authored citation records: **432**
+- Citations without notes: **0**
+- Citations with verified exact locators: **0**
+- Citations missing exact locators: **432**
+- Concepts with citations: **226**
+- Concepts without citations: **0**
 
 ## Representative records
 

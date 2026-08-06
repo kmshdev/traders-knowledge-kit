@@ -99,4 +99,5 @@ D / W / MN — quarterly shift is a HTF observation, not intraday.
 
 ## Citations
 
-- `ICT-2024-MENTORSHIP-MODULE-LIST`, `ICT-2025-ADV-LIQUIDITY`.
+- `ICT-2024-MENTORSHIP-MODULE-LIST` — 2024 mentorship cycle overview.
+- `ICT-2025-ADV-LIQUIDITY` — October 11 2025: Advanced Liquidity Concepts lecture (PD-array nesting, IPDA quarterly check-ins).

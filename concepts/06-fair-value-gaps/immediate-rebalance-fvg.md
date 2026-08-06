@@ -85,4 +85,4 @@ Most observable on M5–H4. On HTF, rebalance "within 1–3 bars" is a longer wa
 
 ## Citations
 
-- `ICT-2024-FVG-CLASSIFICATION`.
+- `ICT-2024-FVG-CLASSIFICATION` — immediate vs delayed rebalance distinction.

@@ -95,4 +95,6 @@ M1 / M5 / M15 / H1.
 
 ## Citations
 
-- `ICT-2017-CHARTER-OVERVIEW`, `ICT-2022-MENTORSHIP-OVERVIEW`, `ICT-2025-FOMC-2STAGE`.
+- `ICT-2017-CHARTER-OVERVIEW` — refinements year.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.
+- `ICT-2025-FOMC-2STAGE` — September 2025: Trading FOMC Two-Stage Delivery.

@@ -92,4 +92,5 @@ M15+.
 
 ## Citations
 
-- `ICT-2018-BLOCKS`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2018-BLOCKS` — mitigation, propulsion, rejection, vacuum block taxonomy.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.

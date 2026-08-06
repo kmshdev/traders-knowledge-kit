@@ -104,4 +104,5 @@ All TFs.
 
 ## Citations
 
-- `ICT-2018-IPDA`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2018-IPDA` — IPDA 20/40/60-day lookback explanation.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.

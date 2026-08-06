@@ -97,4 +97,4 @@ M5–H1.
 
 ## Citations
 
-- `ICT-2023-BREAD-AND-BUTTER`.
+- `ICT-2023-BREAD-AND-BUTTER` — Bread-and-Butter setup.

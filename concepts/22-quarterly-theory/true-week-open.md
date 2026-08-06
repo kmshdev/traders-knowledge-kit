@@ -90,4 +90,5 @@ H1 / H4 / D.
 
 ## Citations
 
-- `ICT-2017-CHARTER-OVERVIEW`, `ICT-2023-QUARTERLY-THEORY`.
+- `ICT-2017-CHARTER-OVERVIEW` — refinements year.
+- `ICT-2023-QUARTERLY-THEORY` — Quarterly Theory taught publicly (yearly / monthly / weekly / daily / 90-min quarters).

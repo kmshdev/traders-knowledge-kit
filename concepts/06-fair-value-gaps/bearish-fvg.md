@@ -95,4 +95,5 @@ All TFs.
 
 ## Citations
 
-- `ICT-2016-FVG-INTRO`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2016-FVG-INTRO` — Fair Value Gap first definition.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.

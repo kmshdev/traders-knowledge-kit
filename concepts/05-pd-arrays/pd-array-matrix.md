@@ -100,6 +100,7 @@ The matrix is multi-TF by definition. Don't include arrays from below your minim
 
 ## Citations
 
-- `ICT-2022-MENTORSHIP-OVERVIEW`, `ICT-2024-MENTORSHIP-MODULE-LIST`.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.
+- `ICT-2024-MENTORSHIP-MODULE-LIST` — 2024 mentorship cycle overview.
 
 > Confidence is `medium` because the term "PD array matrix" is community-popularized; ICT's own usage emphasizes the discipline rather than the specific tabular format.

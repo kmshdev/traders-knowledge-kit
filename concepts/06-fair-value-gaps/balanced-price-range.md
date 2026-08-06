@@ -84,4 +84,5 @@ M15+. M5 BPRs are too noisy.
 
 ## Citations
 
-- `ICT-2017-CHARTER-OVERVIEW`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2017-CHARTER-OVERVIEW` — refinements year.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.

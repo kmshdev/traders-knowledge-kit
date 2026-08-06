@@ -93,6 +93,7 @@ All TFs.
 
 ## Citations
 
-- `ICT-2017-OTE`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2017-OTE` — Optimal Trade Entry (.62 / .705 / .79).
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.
 
 > Confidence is `medium` because SPP is taught informally across the ICT community with naming variations; the underlying concept (equal-distance projection) is core to ICT but the specific "Symmetrical Price Projection" label varies.

@@ -106,4 +106,5 @@ All TFs.
 
 ## Citations
 
-- `ICT-2023-QUARTERLY-THEORY`, `ICT-2025-ADV-LIQUIDITY`.
+- `ICT-2023-QUARTERLY-THEORY` — Quarterly Theory taught publicly (yearly / monthly / weekly / daily / 90-min quarters).
+- `ICT-2025-ADV-LIQUIDITY` — October 11 2025: Advanced Liquidity Concepts lecture (PD-array nesting, IPDA quarterly check-ins).

@@ -102,6 +102,7 @@ M15+. Lower TFs have noisy long wicks that aren't structurally meaningful.
 
 ## Citations
 
-- `ICT-2018-BLOCKS`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2018-BLOCKS` — mitigation, propulsion, rejection, vacuum block taxonomy.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.
 
 > Confidence is `medium` because RB usage varies across the ICT community; many practitioners fold the concept into liquidity sweeps and OBs.

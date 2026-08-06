@@ -101,6 +101,7 @@ M15+ generally; vacuum gaps on M1/M5 from feed jitter are noise.
 
 ## Citations
 
-- `ICT-2018-BLOCKS`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2018-BLOCKS` — mitigation, propulsion, rejection, vacuum block taxonomy.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.
 
 > Confidence is `medium` because the term "vacuum block" is used inconsistently across the ICT community; some teach it as a synonym for FVG, others reserve it for opening gaps as defined here.

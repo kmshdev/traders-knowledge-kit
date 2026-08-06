@@ -103,4 +103,4 @@ M5–H4 entry; D/W for bias.
 
 ## Citations
 
-- `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.

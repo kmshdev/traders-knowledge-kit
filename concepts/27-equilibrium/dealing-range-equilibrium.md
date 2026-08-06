@@ -81,4 +81,5 @@ H1+ produces meaningful DR ranges. M5/M15 ranges drift too quickly to make DR_EQ
 
 ## Citations
 
-- `ICT-2016-PD-ARRAYS`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2016-PD-ARRAYS` — premium / discount array introduction.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.

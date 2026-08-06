@@ -100,6 +100,6 @@ M5–H4.
 
 ## Citations
 
-- `ICT-2024-MENTORSHIP-MODULE-LIST`.
+- `ICT-2024-MENTORSHIP-MODULE-LIST` — 2024 mentorship cycle overview.
 
 > Confidence is `medium` because much of the 2024 mentorship is paywalled; public excerpts confirm the refinements but the canonical "ICT 2024 Model" framing is less standardized than 2022/2023.

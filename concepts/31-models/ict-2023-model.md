@@ -96,4 +96,4 @@ M5–H4.
 
 ## Citations
 
-- `ICT-2023-QUARTERLY-THEORY`.
+- `ICT-2023-QUARTERLY-THEORY` — Quarterly Theory taught publicly (yearly / monthly / weekly / daily / 90-min quarters).

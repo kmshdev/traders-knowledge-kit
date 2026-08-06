@@ -90,4 +90,5 @@ All TFs.
 
 ## Citations
 
-- `ICT-2016-PD-ARRAYS`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2016-PD-ARRAYS` — premium / discount array introduction.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.

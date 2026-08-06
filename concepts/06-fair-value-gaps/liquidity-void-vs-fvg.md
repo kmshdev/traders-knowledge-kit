@@ -125,4 +125,5 @@ All TFs.
 
 ## Citations
 
-- `ICT-2017-DISPLACEMENT`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2017-DISPLACEMENT` — displacement criteria.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.

@@ -93,4 +93,5 @@ All TFs M1+.
 
 ## Citations
 
-- `ICT-2016-PO3`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2016-PO3` — Power of Three (Accumulation / Manipulation / Distribution).
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.

@@ -85,4 +85,4 @@ All TFs.
 
 ## Citations
 
-- `ICT-2024-FVG-CLASSIFICATION`.
+- `ICT-2024-FVG-CLASSIFICATION` — immediate vs delayed rebalance distinction.

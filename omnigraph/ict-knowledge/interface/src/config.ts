@@ -8,6 +8,7 @@ export interface GraphRuntimeConfig {
   readonly publicRedirectHosts?: readonly string[];
   readonly host: string;
   readonly port: number;
+  readonly requestTimeoutMs: number;
 }
 
 const DEFAULTS = {
@@ -16,6 +17,7 @@ const DEFAULTS = {
   branch: "main",
   host: "127.0.0.1",
   port: 4321,
+  requestTimeoutMs: 5_000,
 } as const;
 
 export function loadRuntimeConfig(
@@ -43,6 +45,11 @@ export function loadRuntimeConfig(
       ? "PORT"
       : "INTERFACE_PORT",
   );
+  const requestTimeoutMs = parsePositiveInteger(
+    env["OMNIGRAPH_REQUEST_TIMEOUT_MS"],
+    "OMNIGRAPH_REQUEST_TIMEOUT_MS",
+    DEFAULTS.requestTimeoutMs,
+  );
   const token = env["OMNIGRAPH_TOKEN"]?.trim();
   const edgeSharedSecret = env["EDGE_SHARED_SECRET"]?.trim();
   const publicAppUrlSource = env["PUBLIC_APP_URL"]?.trim();
@@ -65,6 +72,7 @@ export function loadRuntimeConfig(
     branch,
     host,
     port,
+    requestTimeoutMs,
     ...(token ? { token } : {}),
     ...(edgeSharedSecret ? { edgeSharedSecret } : {}),
     ...(publicAppUrl ? { publicAppUrl } : {}),
@@ -137,6 +145,19 @@ function parsePort(value: string | undefined, name: string): number {
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed < 0 || parsed > 65_535) {
     throw new Error(`${name} must be an integer from 0 through 65535`);
+  }
+  return parsed;
+}
+
+function parsePositiveInteger(
+  value: string | undefined,
+  name: string,
+  fallback: number,
+): number {
+  if (value === undefined || value.trim() === "") return fallback;
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 1 || parsed > 120_000) {
+    throw new Error(`${name} must be an integer from 1 through 120000`);
   }
   return parsed;
 }

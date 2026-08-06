@@ -1,5 +1,4 @@
 import { timingSafeEqual } from "node:crypto";
-import { once } from "node:events";
 import { createReadStream } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import http, {
@@ -13,7 +12,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import type { FetchLike } from "@modernrelay/omnigraph";
 
-import { createGraphClient, readGraphStatus } from "./client.js";
+import {
+  createGraphClient,
+  fetchWithDeadline,
+  MAX_GRAPH_RESPONSE_BODY,
+  readBodyWithDeadline,
+  readGraphStatus,
+} from "./client.js";
 import { loadRuntimeConfig, type GraphRuntimeConfig } from "./config.js";
 import {
   GraphAvailabilityGate,
@@ -39,13 +44,20 @@ const MIME: Readonly<Record<string, string>> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
-  ".map": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".woff": "font/woff",
   ".woff2": "font/woff2",
   ".yaml": "text/yaml; charset=utf-8",
   ".yml": "text/yaml; charset=utf-8",
 };
+const NEW_YORK_DATE_TIME_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  month: "short",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
 
 export interface InterfaceServerOptions {
   readonly config: GraphRuntimeConfig;
@@ -60,12 +72,32 @@ export interface InterfaceServerOptions {
 export function createInterfaceServer(options: InterfaceServerOptions): Server {
   const paths = resolvePaths(options);
   const fetchImpl = options.fetch ?? globalThis.fetch;
+  const upstreamFetch: FetchLike = (input, init) =>
+    fetchWithDeadline(
+      fetchImpl,
+      input,
+      init,
+      options.config.requestTimeoutMs,
+    );
   const client = createGraphClient(options.config, fetchImpl);
   const graphAvailability = new GraphAvailabilityGate(
     options.config.graphId,
     () => readGraphStatus(client, options.config),
   );
-  const teachingFixture = loadTeachingFixture(paths.fixtureDir);
+  let admittedTeachingFixture: Promise<TeachingFixture> | undefined;
+  const getTeachingFixture = async (): Promise<TeachingFixtureResult> => {
+    admittedTeachingFixture ??= loadTeachingFixture(paths.fixtureDir).catch(
+      (error: unknown) => {
+        admittedTeachingFixture = undefined;
+        throw error;
+      },
+    );
+    try {
+      return { ok: true, fixture: await admittedTeachingFixture };
+    } catch {
+      return { ok: false };
+    }
+  };
 
   return http.createServer((request, response) => {
     applySecurityHeaders(response);
@@ -74,8 +106,8 @@ export function createInterfaceServer(options: InterfaceServerOptions): Server {
       response,
       options.config,
       paths,
-      fetchImpl,
-      teachingFixture,
+      upstreamFetch,
+        getTeachingFixture,
       graphAvailability,
     ).catch((error: unknown) => {
       if (response.headersSent) {
@@ -144,13 +176,17 @@ async function loadTeachingFixture(fixtureDir: string): Promise<TeachingFixture>
   return value;
 }
 
+type TeachingFixtureResult =
+  | { readonly ok: true; readonly fixture: TeachingFixture }
+  | { readonly ok: false };
+
 async function routeRequest(
   request: IncomingMessage,
   response: ServerResponse,
   config: GraphRuntimeConfig,
   paths: ResolvedPaths,
   fetchImpl: FetchLike,
-  teachingFixture: Promise<TeachingFixture>,
+  getTeachingFixture: () => Promise<TeachingFixtureResult>,
   graphAvailability: GraphAvailabilityGate,
 ): Promise<void> {
   const method = request.method ?? "GET";
@@ -260,10 +296,15 @@ async function routeRequest(
   }
 
   if (url.pathname === "/visual-lab" || url.pathname === "/visual-lab/") {
+    const fixtureResult = await getTeachingFixture();
+    if (!fixtureResult.ok) {
+      sendVisualLabUnavailable(response, config, method === "HEAD");
+      return;
+    }
     sendVisualLab(
       response,
       config,
-      await teachingFixture,
+      fixtureResult.fixture,
       url.searchParams.get("step"),
       method === "HEAD",
     );
@@ -308,7 +349,11 @@ async function routeRequest(
 
   if (url.pathname.startsWith("/assets/")) {
     const file = safeJoin(paths.webDist, url.pathname);
-    if (file && (await isFile(file))) {
+    if (
+      file &&
+      extname(file).toLowerCase() !== ".map" &&
+      (await isFile(file))
+    ) {
       await sendFile(response, file, method === "HEAD");
       return;
     }
@@ -373,8 +418,11 @@ function sendOfflineIndex(
   graphStatus: string,
   headOnly: boolean,
 ): void {
-  const shell = industrialShell(config);
   const state = graphStatus === "unavailable" ? "ORIGIN UNAVAILABLE" : "VERSION DRIFT";
+  const shell = industrialShell(
+    config,
+    graphStatus === "unavailable" ? "unavailable" : "incompatible",
+  );
   response.setHeader(
     "content-security-policy",
     "default-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
@@ -411,6 +459,46 @@ function sendOfflineIndex(
   sendBuffer(response, 503, "text/html; charset=utf-8", Buffer.from(html), headOnly);
 }
 
+function sendVisualLabUnavailable(
+  response: ServerResponse,
+  config: GraphRuntimeConfig,
+  headOnly: boolean,
+): void {
+  response.setHeader(
+    "content-security-policy",
+    "default-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  );
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#efe3cf">
+  <meta name="description" content="Visual Lab recovery state.">
+  <title>Visual Lab unavailable · Concept Signal Atlas</title>
+  <link rel="stylesheet" href="${neoIndustrialAsset("css")}">
+  <link rel="stylesheet" href="/visual-lab/assets/visual-lab.css">
+</head>
+<body class="visual-lab-page neo-recovery-page">
+  <main class="neo-recovery" aria-labelledby="visual-lab-unavailable-title">
+    <p class="neo-recovery-kicker">CONTROLLED DEGRADATION // VISUAL LAB UNAVAILABLE</p>
+    <h1 id="visual-lab-unavailable-title">VISUAL LAB UNAVAILABLE</h1>
+    <p>The governed teaching fixture could not be loaded, so no partial or invented explanation is being shown.</p>
+    <div class="neo-recovery-actions">
+      <a href="/visual-lab">RETRY VISUAL LAB</a>
+      <a href="/">OPEN NOTEBOOK</a>
+    </div>
+    <dl class="neo-recovery-telemetry">
+      <div><dt>GRAPH</dt><dd>${escapeHtml(config.graphId)}</dd></div>
+      <div><dt>BRANCH</dt><dd>${escapeHtml(config.branch)}</dd></div>
+      <div><dt>STATE</dt><dd>FIXTURE UNAVAILABLE</dd></div>
+    </dl>
+  </main>
+</body>
+</html>`;
+  sendBuffer(response, 503, "text/html; charset=utf-8", Buffer.from(html), headOnly);
+}
+
 function sendVisualLab(
   response: ServerResponse,
   config: GraphRuntimeConfig,
@@ -424,6 +512,18 @@ function sendVisualLab(
   );
   const { provenance, story } = fixture;
   const { reconciliation, step } = presentation;
+  const activeCandles = fixture.candles.filter(
+    (candle) =>
+      candle.time >= step.range.fromTime && candle.time <= step.range.toTime,
+  );
+  const dataRows = activeCandles
+    .map(
+      (candle) =>
+        `<tr><td>${escapeHtml(formatNewYorkDateTime(candle.time))}</td><td>${candle.open.toFixed(5)}</td><td>${candle.high.toFixed(5)}</td><td>${candle.low.toFixed(5)}</td><td>${candle.close.toFixed(5)}</td></tr>`,
+    )
+    .join("");
+  const previousStep = Math.max(1, step.number - 1);
+  const nextStep = Math.min(fixture.steps.length, step.number + 1);
   const graphId = escapeHtml(config.graphId);
   const branch = escapeHtml(config.branch);
   const definitionLinks = presentation.definitionPaths
@@ -435,12 +535,12 @@ function sendVisualLab(
   const stepNavigation = presentation.navigation
     .map(
       (item) =>
-        `<li><button type="button" data-step="${item.number}" aria-controls="vl-explainer"${item.active ? ' aria-current="step"' : ""}><b>${String(item.number).padStart(2, "0")}</b><span>${escapeHtml(item.shortTitle.toUpperCase())}</span></button></li>`,
+        `<li><form action="/visual-lab" method="get"><button type="submit" name="step" value="${item.number}" data-step="${item.number}" aria-controls="vl-explainer"${item.active ? ' aria-current="step"' : ""}><b>${String(item.number).padStart(2, "0")}</b><span>${escapeHtml(item.shortTitle.toUpperCase())}</span></button></form></li>`,
     )
     .join("");
   response.setHeader(
     "content-security-policy",
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   );
   const html = `<!doctype html>
 <html lang="en">
@@ -466,7 +566,7 @@ function sendVisualLab(
       <a href="/visual-lab" aria-current="page">VISUAL LAB</a>
     </nav>
     <div class="vl-runtime" aria-live="polite">
-      <span id="vl-system-status">SYSTEM LINK / CALIBRATING</span>
+      <span id="vl-system-status">SYSTEM LINK / STATUS PENDING</span>
       <small>GRAPH ${graphId} / ${branch}</small>
     </div>
   </header>
@@ -484,15 +584,15 @@ function sendVisualLab(
           <div><span>ILLUSTRATIVE ${escapeHtml(story.market)} ${escapeHtml(story.timeframe)}</span><h2 id="vl-chart-title">${escapeHtml(step.title.toUpperCase())}</h2></div>
         </header>
         <div id="vl-chart" class="vl-chart" role="img" aria-label="${escapeHtml(`${story.market} ${story.timeframe} candlestick example. Step ${step.number}: ${step.title}. Reconciliation ${reconciliation}.`)}"></div>
-        <p id="vl-chart-fallback" class="vl-chart-fallback" role="status">The chart is loading. The complete text explanation remains available beside it.</p>
+        <p id="vl-chart-fallback" class="vl-chart-fallback" role="status">The interactive chart requires JavaScript. The active-step values and complete governed explanation are available in this document.</p>
         <figcaption id="vl-chart-caption">SOURCE CLOCK DISPLAYED IN NEW YORK // EXACT VALUES ARE HISTORICAL AND ILLUSTRATIVE</figcaption>
         <details class="vl-data-access">
           <summary>ACCESSIBLE PRICE DATA / ACTIVE STEP</summary>
           <div class="vl-data-table-wrap">
             <table class="vl-data-table">
-              <caption id="vl-data-caption">Candles in the active teaching range.</caption>
+              <caption id="vl-data-caption">${escapeHtml(`${story.market} ${story.timeframe}. Step ${step.number}: ${step.title}. ${activeCandles.length} candles in the active teaching range.`)}</caption>
               <thead><tr><th scope="col">NEW YORK</th><th scope="col">OPEN</th><th scope="col">HIGH</th><th scope="col">LOW</th><th scope="col">CLOSE</th></tr></thead>
-              <tbody id="vl-data-body"></tbody>
+              <tbody id="vl-data-body">${dataRows}</tbody>
             </table>
           </div>
         </details>
@@ -520,15 +620,15 @@ function sendVisualLab(
         </section>
 
         <div class="vl-step-controls">
-          <button id="vl-previous" type="button" aria-controls="vl-explainer" aria-label="Previous explanation step"><span aria-hidden="true">←</span> PREVIOUS</button>
-          <button id="vl-next" type="button" aria-controls="vl-explainer" aria-label="Next explanation step">NEXT <span aria-hidden="true">→</span></button>
+          <form action="/visual-lab" method="get"><button id="vl-previous" type="submit" name="step" value="${previousStep}" aria-controls="vl-explainer" aria-label="Previous explanation step"${step.number === 1 ? " disabled" : ""}><span aria-hidden="true">←</span> PREVIOUS</button></form>
+          <form action="/visual-lab" method="get"><button id="vl-next" type="submit" name="step" value="${nextStep}" aria-controls="vl-explainer" aria-label="Next explanation step"${step.number === fixture.steps.length ? " disabled" : ""}>NEXT <span aria-hidden="true">→</span></button></form>
         </div>
       </aside>
     </section>
   </main>
 
   <footer class="vl-source-strip">
-    <span>COMMUNITY DETECTOR / PINNED ${escapeHtml(provenance.upstreamVersion)}</span>
+    <span>COMMUNITY DETECTOR / PINNED ${escapeHtml(provenance.upstreamVersion)} / COMMIT ${escapeHtml(provenance.upstreamCommit.slice(0, 12))}</span>
     <span>GOVERNED DEFINITION / CANONICAL MARKDOWN</span>
     <span>ILLUSTRATIVE ${escapeHtml(story.market)} ${escapeHtml(story.timeframe)} / NO TRADE SIGNAL</span>
     <span><a href="${escapeHtml(provenance.upstreamRepository)}" rel="noreferrer">UPSTREAM / ${escapeHtml(provenance.upstreamLicense)}</a> · <a href="https://www.tradingview.com/" rel="noreferrer">CHARTING BY TRADINGVIEW</a></span>
@@ -540,21 +640,26 @@ function sendVisualLab(
   sendBuffer(response, 200, "text/html; charset=utf-8", Buffer.from(html), headOnly);
 }
 
-function industrialShell(config: GraphRuntimeConfig): {
+function industrialShell(
+  config: GraphRuntimeConfig,
+  state: "initializing" | "unavailable" | "incompatible" = "initializing",
+): {
   readonly header: string;
   readonly footer: string;
 } {
   const graphId = escapeHtml(config.graphId);
   const branch = escapeHtml(config.branch);
+  const degraded = state !== "initializing";
+  const stateLabel = state === "unavailable" ? "ORIGIN UNAVAILABLE" : "VERSION DRIFT";
   return {
     header: `
 <header class="neo-masthead" aria-label="TRACE system status">
-  <div class="neo-classification"><span>DEFINITIONAL INTELLIGENCE</span><span>FIELD SYSTEM // ACTIVE</span><span>TRACE KNOWLEDGE UNIT</span></div>
+  <div class="neo-classification"><span>DEFINITIONAL INTELLIGENCE</span><span>FIELD SYSTEM // ${degraded ? "DEGRADED" : "ACTIVE"}</span><span>TRACE KNOWLEDGE UNIT</span></div>
   <div class="neo-identity">
     <a class="neo-mark" href="/" aria-label="TRACE home"><span aria-hidden="true">T</span><b>TRACE</b></a>
     <div class="neo-title-block"><p>ICT KNOWLEDGE OPERATIONS</p><h1>Concept<br>Signal Atlas<sup>®</sup></h1></div>
     <dl class="neo-telemetry">
-      <div><dt>SERVER</dt><dd id="neo-server-version">CALIBRATING</dd></div>
+      <div><dt>SERVER</dt><dd id="neo-server-version">${degraded ? stateLabel : "CALIBRATING"}</dd></div>
       <div><dt>GRAPH</dt><dd>${graphId}</dd></div>
       <div><dt>BRANCH</dt><dd>${branch}</dd></div>
       <div><dt>ENTITIES</dt><dd id="neo-node-count">—</dd></div>
@@ -562,7 +667,7 @@ function industrialShell(config: GraphRuntimeConfig): {
       <div><dt>CATALOG</dt><dd id="neo-query-count">—</dd></div>
     </dl>
   </div>
-  <div class="neo-system-line"><span><i id="neo-status-light" aria-hidden="true"></i><b id="neo-status-label">SYSTEM LINK / INITIALIZING</b></span><span><a href="/visual-lab">VISUAL LAB / GUIDED EXPLANATIONS</a></span><span>UNIT ID / ICT-2026-TRACE</span></div>
+  <div class="neo-system-line"><span><i id="neo-status-light" aria-hidden="true"></i><b id="neo-status-label">SYSTEM LINK / ${degraded ? stateLabel : "INITIALIZING"}</b></span><span><a href="/visual-lab">VISUAL LAB / GUIDED EXPLANATIONS</a></span><span>UNIT ID / ICT-2026-TRACE</span></div>
 </header>`,
     footer: `
 <footer class="neo-footer"><span>ALL TIMES // NEW YORK</span><span>CANONICAL SOURCE // MARKDOWN</span><span>OMNIGRAPH ${graphId.toUpperCase()}</span></footer>`,
@@ -580,6 +685,23 @@ async function proxyOmnigraph(
   fetchImpl: FetchLike,
   graphAvailability: GraphAvailabilityGate,
 ): Promise<void> {
+  const downstreamController = new AbortController();
+  const cleanupDownstreamListeners = (): void => {
+    request.removeListener("aborted", abortForDisconnect);
+    response.removeListener("close", closeForDisconnect);
+    response.removeListener("finish", cleanupDownstreamListeners);
+  };
+  const abortForDisconnect = (): void => {
+    downstreamController.abort(new Error("downstream client disconnected"));
+  };
+  const closeForDisconnect = (): void => {
+    if (!response.writableEnded) abortForDisconnect();
+    cleanupDownstreamListeners();
+  };
+  request.once("aborted", abortForDisconnect);
+  response.once("close", closeForDisconnect);
+  response.once("finish", cleanupDownstreamListeners);
+
   const raw = request.url ?? "/og";
   const incoming = new URL(raw, "http://trace-interface.local");
   const upstreamPath = incoming.pathname.slice("/og".length).replace(/^\/+/, "");
@@ -613,18 +735,31 @@ async function proxyOmnigraph(
   if (config.token) headers.set("authorization", `Bearer ${config.token}`);
 
   const method = request.method ?? "GET";
+  if (
+    method === "POST" &&
+    isPublicStoredQueryRequest(incoming.pathname, method, config.graphId)
+  ) {
+    target.search = "";
+  }
   const body = normalizeOmnigraphProxyBody(
     upstreamPath,
     method,
     method === "GET" || method === "HEAD" ? undefined : await readBody(request),
+    config.branch,
   );
-  const init: RequestInit = { method, headers, redirect: "manual" };
+  const init: RequestInit = {
+    method,
+    headers,
+    redirect: "manual",
+    signal: downstreamController.signal,
+  };
   if (body && body.byteLength > 0) init.body = new Uint8Array(body);
 
   let upstream: Response;
   try {
     upstream = await fetchImpl(target, init);
   } catch {
+    if (downstreamController.signal.aborted) return;
     graphAvailability.recordUnavailable();
     sendJson(response, 503, {
       error: "graph origin unavailable",
@@ -642,9 +777,22 @@ async function proxyOmnigraph(
       sendJson(
         response,
         upstream.status,
-        filterPublicQueryCatalog(await upstream.json()),
+        filterPublicQueryCatalog(
+          JSON.parse(
+            new TextDecoder().decode(
+              await readBodyWithDeadline(
+                upstream.body ?? new ReadableStream<Uint8Array>(),
+                config.requestTimeoutMs,
+                MAX_GRAPH_RESPONSE_BODY,
+                downstreamController.signal,
+              ),
+            ),
+          ),
+        ),
       );
     } catch {
+      if (downstreamController.signal.aborted) return;
+      graphAvailability.recordUnavailable();
       sendJson(response, 502, {
         error: "invalid graph query catalog",
         graphId: config.graphId,
@@ -652,13 +800,29 @@ async function proxyOmnigraph(
     }
     return;
   }
-  await pipeUpstreamResponse(response, upstream, method === "HEAD");
+  try {
+    await pipeUpstreamResponse(
+      response,
+      upstream,
+      method === "HEAD",
+      config.requestTimeoutMs,
+      downstreamController.signal,
+    );
+  } catch {
+    if (downstreamController.signal.aborted) return;
+    graphAvailability.recordUnavailable();
+    sendJson(response, 502, {
+      error: "graph origin response failed",
+      graphId: config.graphId,
+    });
+  }
 }
 
 export function normalizeOmnigraphProxyBody(
   upstreamPath: string,
   method: string,
   body: Buffer | undefined,
+  publicBranch = "main",
 ): Buffer | undefined {
   if (method !== "POST" || body === undefined || body.byteLength === 0) {
     return body;
@@ -666,17 +830,21 @@ export function normalizeOmnigraphProxyBody(
 
   try {
     const payload: unknown = JSON.parse(body.toString("utf8"));
-    if (!isRecord(payload) || !isRecord(payload["params"])) return body;
-    if (upstreamPath.endsWith("/queries/search_concepts")) {
-      const query = payload["params"]["q"];
-      if (typeof query !== "string") return body;
-      payload["params"]["q"] = query.trim().toLocaleLowerCase("en-US");
-    } else if (upstreamPath.endsWith("/queries/resolve_alias")) {
-      const normalized = payload["params"]["normalized"];
-      if (typeof normalized !== "string") return body;
-      payload["params"]["normalized"] = normalizeAlias(normalized);
-    } else {
-      return body;
+    if (!isRecord(payload)) return body;
+    delete payload["snapshot"];
+    payload["branch"] = publicBranch;
+    if (isRecord(payload["params"])) {
+      if (upstreamPath.endsWith("/queries/search_concepts")) {
+        const query = payload["params"]["q"];
+        if (typeof query === "string") {
+          payload["params"]["q"] = query.trim().toLocaleLowerCase("en-US");
+        }
+      } else if (upstreamPath.endsWith("/queries/resolve_alias")) {
+        const normalized = payload["params"]["normalized"];
+        if (typeof normalized === "string") {
+          payload["params"]["normalized"] = normalizeAlias(normalized);
+        }
+      }
     }
     return Buffer.from(JSON.stringify(payload));
   } catch {
@@ -716,7 +884,12 @@ async function proxyHealth(
       sendJson(response, 503, { status: "unavailable", graphId: config.graphId });
       return;
     }
-    await pipeUpstreamResponse(response, upstream, headOnly);
+    await pipeUpstreamResponse(
+      response,
+      upstream,
+      headOnly,
+      config.requestTimeoutMs,
+    );
   } catch {
     sendJson(response, 503, { status: "unavailable", graphId: config.graphId });
   }
@@ -726,6 +899,8 @@ async function pipeUpstreamResponse(
   response: ServerResponse,
   upstream: Response,
   headOnly: boolean,
+  timeoutMs: number,
+  callerSignal?: AbortSignal,
 ): Promise<void> {
   const responseHeaders: Record<string, string> = {};
   for (const name of [
@@ -740,22 +915,19 @@ async function pipeUpstreamResponse(
     const value = upstream.headers.get(name);
     if (value) responseHeaders[name] = value;
   }
-  response.writeHead(upstream.status, responseHeaders);
   if (headOnly || upstream.body === null) {
+    response.writeHead(upstream.status, responseHeaders);
     response.end();
     return;
   }
-  const reader = upstream.body.getReader();
-  try {
-    while (true) {
-      const chunk = await reader.read();
-      if (chunk.done) break;
-      if (!response.write(chunk.value)) await once(response, "drain");
-    }
-    response.end();
-  } finally {
-    reader.releaseLock();
-  }
+  const body = await readBodyWithDeadline(
+    upstream.body,
+    timeoutMs,
+    MAX_GRAPH_RESPONSE_BODY,
+    callerSignal,
+  );
+  response.writeHead(upstream.status, responseHeaders);
+  response.end(body);
 }
 
 function isAuthorizedEdgeRequest(
@@ -946,6 +1118,10 @@ function escapeMultilineHtml(value: string): string {
 function definitionLabel(path: string): string {
   const filename = path.split("/").at(-1) ?? path;
   return filename.replace(/\.md$/, "").replaceAll("-", " ").toUpperCase();
+}
+
+function formatNewYorkDateTime(epochSeconds: number): string {
+  return NEW_YORK_DATE_TIME_FORMATTER.format(new Date(epochSeconds * 1_000));
 }
 
 async function main(): Promise<void> {

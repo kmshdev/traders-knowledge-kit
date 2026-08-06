@@ -102,6 +102,11 @@ export default worker;
 
 export function isAllowedEdgeRequest(request: Request): boolean {
   const { pathname } = new URL(request.url);
+  try {
+    if (decodeURIComponent(pathname).toLowerCase().endsWith(".map")) return false;
+  } catch {
+    return false;
+  }
   if (pathname !== "/og" && !pathname.startsWith("/og/")) return true;
 
   const graphRoot = `/og/graphs/${PUBLIC_GRAPH_ID}`;
@@ -122,11 +127,14 @@ export function cachePolicy(request: Request): EdgeCachePolicy | null {
 
   if (
     url.pathname.startsWith("/assets/") ||
-    url.pathname.startsWith("/visual-lab/assets/") ||
     url.pathname === "/neo-industrial.css" ||
     url.pathname === "/neo-industrial.js"
   ) {
     return { kind: "asset", browserTtl: 3600, edgeTtl: 86_400 };
+  }
+
+  if (url.pathname.startsWith("/visual-lab/assets/")) {
+    return { kind: "asset", browserTtl: 0, edgeTtl: 86_400 };
   }
 
   if (url.pathname === "/notebook.yaml") {
@@ -134,10 +142,11 @@ export function cachePolicy(request: Request): EdgeCachePolicy | null {
   }
 
   if (
-    url.pathname === "/" ||
     url.pathname === "/visual-lab" ||
     url.pathname === "/visual-lab/"
   ) {
+    const step = url.searchParams.get("step");
+    if (step !== null && !/^[1-7]$/.test(step)) return null;
     return { kind: "document", browserTtl: 60, edgeTtl: 300 };
   }
 
@@ -154,7 +163,15 @@ export function buildCacheKey(
   policy: EdgeCachePolicy,
 ): Request {
   const url = new URL(request.url);
-  if (policy.kind === "document") url.search = "";
+  if (policy.kind === "document") {
+    const step =
+      url.pathname === "/visual-lab" || url.pathname === "/visual-lab/"
+        ? url.searchParams.get("step")
+        : null;
+    url.search = "";
+    if (step) url.searchParams.set("step", step);
+  }
+  if (policy.kind === "asset") url.search = "";
   if (policy.kind === "status") url.search = "?soft=1";
   url.searchParams.set("__ict_edge_version", assetVersion);
   return new Request(url, { method: "GET" });

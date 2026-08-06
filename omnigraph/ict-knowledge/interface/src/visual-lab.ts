@@ -272,13 +272,20 @@ async function boot(): Promise<void> {
   };
 
   for (const button of elements.stepButtons) {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
       const stepNumber = Number(button.dataset["step"]);
       if (Number.isInteger(stepNumber)) render(stepNumber - 1, "push");
     });
   }
-  elements.previous.addEventListener("click", () => render(activeIndex - 1, "push"));
-  elements.next.addEventListener("click", () => render(activeIndex + 1, "push"));
+  elements.previous.addEventListener("click", (event) => {
+    event.preventDefault();
+    render(activeIndex - 1, "push");
+  });
+  elements.next.addEventListener("click", (event) => {
+    event.preventDefault();
+    render(activeIndex + 1, "push");
+  });
 
   document.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -607,10 +614,17 @@ async function hydrateGraphStatus(element: HTMLElement): Promise<void> {
     if (!response.ok) throw new Error("status unavailable");
     const status = (await response.json()) as Record<string, unknown>;
     const compatible = status["compatible"] === true;
-    element.dataset["state"] = compatible ? "nominal" : "degraded";
+    const unavailable = status["status"] === "unavailable";
+    element.dataset["state"] = compatible
+      ? "nominal"
+      : unavailable
+        ? "offline"
+        : "degraded";
     element.textContent = compatible
       ? `SYSTEM LINK / NOMINAL / ${formatInteger(status["nodeCount"])} ENTITIES`
-      : "SYSTEM LINK / VERSION DRIFT";
+      : unavailable
+        ? "SYSTEM LINK / UNAVAILABLE"
+        : "SYSTEM LINK / VERSION DRIFT";
   } catch {
     element.dataset["state"] = "offline";
     element.textContent = "SYSTEM LINK / UNAVAILABLE";

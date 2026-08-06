@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { copyFile, mkdir, mkdtemp, rm } from "node:fs/promises";
 import http, { type Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
 
@@ -40,7 +43,7 @@ test("public graph proxy admits only the configured stored-query surface", () =>
   }
 });
 
-test("search and alias proxy requests normalize query parameters without rewriting other request bodies", () => {
+test("public query bodies normalize search inputs and enforce the configured branch", () => {
   const mixedCase = Buffer.from(
     JSON.stringify({ params: { q: "  Fair Value Gap  " }, branch: "main" }),
   );
@@ -65,14 +68,22 @@ test("search and alias proxy requests normalize query parameters without rewriti
     params: { normalized: "mss choch" },
     branch: "main",
   });
-  assert.equal(
-    normalizeOmnigraphProxyBody(
-      "graphs/ict-knowledge/queries/get_concept",
-      "POST",
-      mixedCase,
+  const branchPinned = normalizeOmnigraphProxyBody(
+    "graphs/ict-knowledge/queries/get_concept",
+    "POST",
+    Buffer.from(
+      JSON.stringify({
+        params: { id: "fair-value-gap" },
+        branch: "short-lived-review",
+        snapshot: "historical-snapshot",
+      }),
     ),
-    mixedCase,
+    "main",
   );
+  assert.deepEqual(JSON.parse(branchPinned?.toString("utf8") ?? "null"), {
+    params: { id: "fair-value-gap" },
+    branch: "main",
+  });
   const invalid = Buffer.from("not-json");
   assert.equal(
     normalizeOmnigraphProxyBody(
@@ -144,6 +155,7 @@ test("BFF serves the notebook shell without exposing the token and injects it up
     token: secret,
     host: "127.0.0.1",
     port: 0,
+    requestTimeoutMs: 5_000,
   };
   const app = createInterfaceServer({ config });
   const appUrl = await listen(app);
@@ -180,6 +192,10 @@ test("BFF serves the notebook shell without exposing the token and injects it up
     visualLabResponse.headers.get("content-security-policy") ?? "",
     /default-src 'self'/,
   );
+  assert.match(
+    visualLabResponse.headers.get("content-security-policy") ?? "",
+    /form-action 'self'/,
+  );
 
   const firstStep = await fetch(`${appUrl}/visual-lab?step=1`).then((response) =>
     response.text(),
@@ -190,6 +206,18 @@ test("BFF serves the notebook shell without exposing the token and injects it up
     response.text(),
   );
   assert.match(invalidStep, /BREACH ≠ SWEEP/);
+
+  const staticStep = await fetch(`${appUrl}/visual-lab?step=6`).then((response) =>
+    response.text(),
+  );
+  assert.match(staticStep, /data-step="6"[^>]*aria-current="step"/);
+  assert.match(
+    staticStep,
+    /<form[^>]*method="get"[^>]*>\s*<button[^>]*name="step"[^>]*value="1"/,
+  );
+  assert.match(staticStep, /id="vl-data-body">\s*<tr>/);
+  assert.doesNotMatch(staticStep, /chart is loading/i);
+  assert.match(staticStep, /COMMIT 1b62fd6c41e1/);
 
   const visualLabHead = await fetch(`${appUrl}/visual-lab`, { method: "HEAD" });
   assert.equal(visualLabHead.status, 200);
@@ -205,6 +233,13 @@ test("BFF serves the notebook shell without exposing the token and injects it up
     `${appUrl}/visual-lab/assets/visual-lab.js.map`,
   );
   assert.equal(visualLabSourceMap.status, 404);
+
+  const notebookScriptPath = /<script[^>]+src="(\/assets\/[^"?]+\.js)(?:\?[^"']*)?"/.exec(
+    index,
+  )?.[1];
+  assert.ok(notebookScriptPath, "Notebook shell should expose its current bundle path");
+  const notebookSourceMap = await fetch(`${appUrl}${notebookScriptPath}.map`);
+  assert.equal(notebookSourceMap.status, 404);
 
   const visualLabFixture = await fetch(
     `${appUrl}/visual-lab/assets/teaching-cycle.json`,
@@ -249,7 +284,7 @@ test("BFF serves the notebook shell without exposing the token and injects it up
   assert.equal(proxiedAuthorization, undefined);
 
   const proxyResponse = await fetch(
-    `${appUrl}/og/graphs/ict-knowledge/queries/get_concept`,
+    `${appUrl}/og/graphs/ict-knowledge/queries/get_concept?branch=review&snapshot=historical`,
     {
       method: "POST",
       headers: {
@@ -298,6 +333,7 @@ test("configured edge secret shields application routes but leaves Railway healt
     publicRedirectHosts: ["127.0.0.1"],
     host: "127.0.0.1",
     port: 0,
+    requestTimeoutMs: 5_000,
   };
   const app = createInterfaceServer({
     config,
@@ -386,11 +422,15 @@ test("configured edge secret shields application routes but leaves Railway healt
       "content-type": "application/json",
       "x-edge-auth": edgeSharedSecret,
     },
-    body: JSON.stringify({ params: { normalized: "ＦＶＧ /  Fair—Value Gap " } }),
+    body: JSON.stringify({
+      params: { normalized: "ＦＶＧ /  Fair—Value Gap " },
+      branch: "short-lived-review",
+    }),
   });
   assert.equal(resolved.status, 200);
   assert.deepEqual(await resolveAliasRequest?.json(), {
     params: { normalized: "fvg fair value gap" },
+    branch: "main",
   });
   assert.equal(resolveAliasRequest?.headers.get("x-edge-auth"), null);
   assert.equal(resolveAliasRequest?.headers.get("authorization"), "Bearer reader-token");
@@ -409,6 +449,7 @@ test("visual lab can read a soft offline status without a failed resource respon
     token: "offline-test-token",
     host: "127.0.0.1",
     port: 0,
+    requestTimeoutMs: 5_000,
   };
   const app = createInterfaceServer({
     config,
@@ -435,6 +476,8 @@ test("visual lab can read a soft offline status without a failed resource respon
   assert.equal(offlineIndex.status, 503);
   assert.match(offlineHtml, /THE GRAPH IS QUIET/);
   assert.match(offlineHtml, /OPEN VISUAL LAB/);
+  assert.doesNotMatch(offlineHtml, /CALIBRATING|INITIALIZING/);
+  assert.match(offlineHtml, /SYSTEM LINK \/ ORIGIN UNAVAILABLE/);
   assert.doesNotMatch(offlineHtml, /window\.__DASHBOOK__/);
   assert.doesNotMatch(offlineHtml, /\/assets\/index/);
 
@@ -454,6 +497,7 @@ test("a proxied origin failure opens the graph circuit before query fan-out", as
     token: "reader-token",
     host: "127.0.0.1",
     port: 0,
+    requestTimeoutMs: 5_000,
   };
   const app = createInterfaceServer({
     config,
@@ -509,6 +553,295 @@ test("a proxied origin failure opens the graph circuit before query fan-out", as
   );
   assert.ok(burst.every((response) => response.status === 503));
   assert.equal(queryCalls, 1);
+});
+
+test("a missing teaching fixture returns a governed Visual Lab unavailable page", async (t) => {
+  const config: GraphRuntimeConfig = {
+    baseUrl: "http://graph.internal",
+    graphId: "ict-knowledge",
+    branch: "main",
+    host: "127.0.0.1",
+    port: 0,
+    requestTimeoutMs: 50,
+  };
+  const fixtureRoot = await mkdtemp(join(tmpdir(), "ict-interface-fixture-"));
+  const fixtureDir = join(fixtureRoot, "fixtures");
+  t.after(() => rm(fixtureRoot, { force: true, recursive: true }));
+  const app = createInterfaceServer({ config, fixtureDir });
+  const appUrl = await listen(app);
+  t.after(() => close(app));
+
+  const response = await fetch(`${appUrl}/visual-lab`);
+  const html = await response.text();
+  assert.equal(response.status, 503);
+  assert.match(html, /VISUAL LAB UNAVAILABLE/);
+  assert.match(html, /governed teaching fixture could not be loaded/i);
+  assert.doesNotMatch(html, /visual-lab\/assets\/visual-lab\.js/);
+
+  await mkdir(fixtureDir);
+  await copyFile(
+    new URL("../fixtures/teaching-cycle.json", import.meta.url),
+    join(fixtureDir, "teaching-cycle.json"),
+  );
+  const recovered = await fetch(`${appUrl}/visual-lab`);
+  assert.equal(recovered.status, 200);
+  assert.match(await recovered.text(), /READ THE EVENT/);
+});
+
+test("a stalled upstream response body returns 502 and opens the graph circuit", async (t) => {
+  let queryCalls = 0;
+  const config: GraphRuntimeConfig = {
+    baseUrl: "https://graph.internal",
+    graphId: "ict-knowledge",
+    branch: "main",
+    host: "127.0.0.1",
+    port: 0,
+    requestTimeoutMs: 25,
+  };
+  const app = createInterfaceServer({
+    config,
+    fetch: async (input) => {
+      const path = new URL(input instanceof Request ? input.url : input).pathname;
+      if (path === "/healthz") {
+        return Response.json({
+          status: "ok",
+          version: "0.8.1",
+          internal_schema_version: 4,
+        });
+      }
+      if (path === "/graphs/ict-knowledge/snapshot") {
+        return Response.json({
+          branch: "main",
+          manifest_version: 54,
+          internal_schema_version: 4,
+          tables: [table("node:Concept", 226)],
+        });
+      }
+      if (path === "/graphs/ict-knowledge/queries") {
+        return Response.json({ queries: [] });
+      }
+      if (path.endsWith("/queries/get_concept")) {
+        queryCalls += 1;
+        return new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(new TextEncoder().encode('{"rows":['));
+            },
+            cancel: () => new Promise<void>(() => {}),
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      throw new Error(`unexpected upstream path ${path}`);
+    },
+  });
+  const appUrl = await listen(app);
+  t.after(() => close(app));
+
+  const queryUrl = `${appUrl}/og/graphs/ict-knowledge/queries/get_concept`;
+  const failed = await fetch(queryUrl, {
+    method: "POST",
+    body: JSON.stringify({ params: { id: "fair-value-gap" } }),
+  });
+  assert.equal(failed.status, 502);
+  assert.deepEqual(await failed.json(), {
+    error: "graph origin response failed",
+    graphId: "ict-knowledge",
+  });
+
+  const blocked = await fetch(queryUrl, {
+    method: "POST",
+    body: JSON.stringify({ params: { id: "fair-value-gap" } }),
+  });
+  assert.equal(blocked.status, 503);
+  assert.equal(queryCalls, 1);
+});
+
+test("a downstream disconnect cancels body admission without opening the graph circuit", async (t) => {
+  let queryMode: "stall" | "ok" = "stall";
+  let cancelled = false;
+  let markQueryStarted: (() => void) | undefined;
+  const queryStarted = new Promise<void>((resolve) => {
+    markQueryStarted = resolve;
+  });
+  const config: GraphRuntimeConfig = {
+    baseUrl: "https://graph.internal",
+    graphId: "ict-knowledge",
+    branch: "main",
+    host: "127.0.0.1",
+    port: 0,
+    requestTimeoutMs: 1_000,
+  };
+  const app = createInterfaceServer({
+    config,
+    fetch: async (input) => {
+      const path = new URL(input instanceof Request ? input.url : input).pathname;
+      if (path === "/healthz") {
+        return Response.json({
+          status: "ok",
+          version: "0.8.1",
+          internal_schema_version: 4,
+        });
+      }
+      if (path === "/graphs/ict-knowledge/snapshot") {
+        return Response.json({
+          branch: "main",
+          manifest_version: 54,
+          internal_schema_version: 4,
+          tables: [table("node:Concept", 226)],
+        });
+      }
+      if (path === "/graphs/ict-knowledge/queries") {
+        return Response.json({ queries: [] });
+      }
+      if (path.endsWith("/queries/get_concept")) {
+        if (queryMode === "ok") return Response.json({ rows: [] });
+        return new Response(
+          new ReadableStream<Uint8Array>({
+            start(controller) {
+              controller.enqueue(new TextEncoder().encode('{"rows":['));
+              markQueryStarted?.();
+            },
+            cancel() {
+              cancelled = true;
+            },
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      throw new Error(`unexpected upstream path ${path}`);
+    },
+  });
+  const appUrl = await listen(app);
+  t.after(() => close(app));
+  const queryUrl = `${appUrl}/og/graphs/ict-knowledge/queries/get_concept`;
+  const downstream = new AbortController();
+  const abandoned = fetch(queryUrl, {
+    method: "POST",
+    body: JSON.stringify({ params: { id: "fair-value-gap" } }),
+    signal: downstream.signal,
+  }).catch(() => undefined);
+  await queryStarted;
+  downstream.abort();
+  await abandoned;
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(cancelled, true);
+
+  queryMode = "ok";
+  const recovered = await fetch(queryUrl, {
+    method: "POST",
+    body: JSON.stringify({ params: { id: "fair-value-gap" } }),
+  });
+  assert.equal(recovered.status, 200);
+});
+
+test("an invalid public catalog opens the graph circuit", async (t) => {
+  let catalogCalls = 0;
+  let queryCalls = 0;
+  const config: GraphRuntimeConfig = {
+    baseUrl: "https://graph.internal",
+    graphId: "ict-knowledge",
+    branch: "main",
+    host: "127.0.0.1",
+    port: 0,
+    requestTimeoutMs: 100,
+  };
+  const app = createInterfaceServer({
+    config,
+    fetch: async (input) => {
+      const path = new URL(input instanceof Request ? input.url : input).pathname;
+      if (path === "/healthz") {
+        return Response.json({
+          status: "ok",
+          version: "0.8.1",
+          internal_schema_version: 4,
+        });
+      }
+      if (path === "/graphs/ict-knowledge/snapshot") {
+        return Response.json({
+          branch: "main",
+          manifest_version: 54,
+          internal_schema_version: 4,
+          tables: [table("node:Concept", 226)],
+        });
+      }
+      if (path === "/graphs/ict-knowledge/queries") {
+        catalogCalls += 1;
+        return catalogCalls === 1
+          ? Response.json({ queries: [] })
+          : new Response("not-json", {
+              status: 200,
+              headers: { "content-type": "application/json" },
+            });
+      }
+      if (path.endsWith("/queries/get_concept")) {
+        queryCalls += 1;
+        return Response.json({ rows: [] });
+      }
+      throw new Error(`unexpected upstream path ${path}`);
+    },
+  });
+  const appUrl = await listen(app);
+  t.after(() => close(app));
+
+  const catalog = await fetch(`${appUrl}/og/graphs/ict-knowledge/queries`);
+  assert.equal(catalog.status, 502);
+  const blocked = await fetch(
+    `${appUrl}/og/graphs/ict-knowledge/queries/get_concept`,
+    { method: "POST", body: JSON.stringify({ params: {} }) },
+  );
+  assert.equal(blocked.status, 503);
+  assert.equal(queryCalls, 0);
+});
+
+test("blackholed graph requests time out and a forced probe can recover", async (t) => {
+  let available = false;
+  const config: GraphRuntimeConfig = {
+    baseUrl: "https://graph.internal",
+    graphId: "ict-knowledge",
+    branch: "main",
+    host: "127.0.0.1",
+    port: 0,
+    requestTimeoutMs: 25,
+  };
+  const app = createInterfaceServer({
+    config,
+    fetch: async (input) => {
+      if (!available) return new Promise<Response>(() => {});
+      const path = new URL(input instanceof Request ? input.url : input).pathname;
+      if (path === "/healthz") {
+        return Response.json({
+          status: "ok",
+          version: "0.8.1",
+          internal_schema_version: 4,
+        });
+      }
+      if (path === "/graphs/ict-knowledge/snapshot") {
+        return Response.json({
+          branch: "main",
+          manifest_version: 54,
+          internal_schema_version: 4,
+          tables: [table("node:Concept", 226)],
+        });
+      }
+      if (path === "/graphs/ict-knowledge/queries") {
+        return Response.json({ queries: [] });
+      }
+      throw new Error(`unexpected upstream path ${path}`);
+    },
+  });
+  const appUrl = await listen(app);
+  t.after(() => close(app));
+
+  const startedAt = Date.now();
+  assert.equal((await fetch(`${appUrl}/api/status`)).status, 503);
+  assert.ok(Date.now() - startedAt < 250);
+  assert.equal((await fetch(`${appUrl}/healthz`)).status, 503);
+
+  available = true;
+  const recovered = await fetch(`${appUrl}/api/status?fresh=1`);
+  assert.equal(recovered.status, 200);
+  assert.equal((await recovered.json())["compatible"], true);
 });
 
 async function listen(server: Server): Promise<string> {

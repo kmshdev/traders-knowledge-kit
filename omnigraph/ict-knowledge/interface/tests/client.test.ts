@@ -5,6 +5,8 @@ import type { FetchLike } from "@modernrelay/omnigraph";
 
 import {
   createGraphClient,
+  fetchWithDeadline,
+  readBodyWithDeadline,
   readGraphStatus,
   sameReleaseLine,
 } from "../src/client.js";
@@ -17,6 +19,7 @@ const config: GraphRuntimeConfig = {
   token: "sdk-secret",
   host: "127.0.0.1",
   port: 0,
+  requestTimeoutMs: 5_000,
 };
 
 test("sameReleaseLine accepts patch drift but rejects minor drift", () => {
@@ -75,6 +78,44 @@ test("SDK client routes graph calls and normalizes live status", async () => {
   assert.equal(status.manifestVersion, 21);
   assert.ok(requests.some(({ url }) => url.includes("/graphs/ict-knowledge/")));
   assert.ok(requests.every(({ authorization }) => authorization === "Bearer sdk-secret"));
+});
+
+test("graph fetches reject within the configured deadline even if an adapter ignores abort", async () => {
+  const startedAt = Date.now();
+  await assert.rejects(
+    fetchWithDeadline(
+      async () => new Promise<Response>(() => {}),
+      "http://graph.test/healthz",
+      undefined,
+      25,
+    ),
+    /timed out/i,
+  );
+  assert.ok(Date.now() - startedAt < 250);
+});
+
+test("graph body admission times out without awaiting a stalled stream cancellation", async () => {
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new Uint8Array([1]));
+    },
+    cancel() {
+      return new Promise<void>(() => {});
+    },
+  });
+  const startedAt = Date.now();
+  await assert.rejects(readBodyWithDeadline(body, 25, 1024), /timed out/i);
+  assert.ok(Date.now() - startedAt < 250);
+});
+
+test("graph body admission rejects responses above the configured byte cap", async () => {
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new Uint8Array(5));
+      controller.close();
+    },
+  });
+  await assert.rejects(readBodyWithDeadline(body, 100, 4), /exceeds 4 bytes/i);
 });
 
 function json(value: unknown): Response {

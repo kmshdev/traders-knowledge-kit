@@ -11,6 +11,7 @@ test("loadRuntimeConfig supplies safe local defaults without inventing a token",
     branch: "main",
     host: "127.0.0.1",
     port: 4321,
+    requestTimeoutMs: 5_000,
   });
 });
 
@@ -25,6 +26,7 @@ test("loadRuntimeConfig normalizes URLs and validates ports", () => {
     PUBLIC_REDIRECT_HOSTS: " APP.EXAMPLE.TEST,legacy.example.test,app.example.test ",
     INTERFACE_HOST: "127.0.0.1",
     INTERFACE_PORT: "0",
+    OMNIGRAPH_REQUEST_TIMEOUT_MS: "1750",
   });
 
   assert.equal(config.baseUrl, "https://graph.example.test/root");
@@ -36,9 +38,14 @@ test("loadRuntimeConfig normalizes URLs and validates ports", () => {
     "legacy.example.test",
   ]);
   assert.equal(config.port, 0);
+  assert.equal(config.requestTimeoutMs, 1_750);
   assert.throws(
     () => loadRuntimeConfig({ INTERFACE_PORT: "70000" }),
     /INTERFACE_PORT/,
+  );
+  assert.throws(
+    () => loadRuntimeConfig({ OMNIGRAPH_REQUEST_TIMEOUT_MS: "0" }),
+    /OMNIGRAPH_REQUEST_TIMEOUT_MS/,
   );
 });
 

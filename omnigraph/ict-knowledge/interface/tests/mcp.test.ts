@@ -14,6 +14,7 @@ test("MCP entrypoint completes initialization and publishes the Omnigraph tools"
     token: "local-test",
     host: "127.0.0.1",
     port: 0,
+    requestTimeoutMs: 5_000,
   });
   const client = new Client({ name: "trace-contract-test", version: "1.0.0" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();

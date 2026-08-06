@@ -47,14 +47,23 @@ test("edge admits only the public stored-query graph surface", () => {
 });
 
 test("only safe public GET and HEAD surfaces receive cache policies", () => {
-  assert.equal(
-    cachePolicy(new Request("https://edge.example/visual-lab/assets/visual-lab.js"))
-      ?.kind,
-    "asset",
+  const visualLabAsset = cachePolicy(
+    new Request("https://edge.example/visual-lab/assets/visual-lab.js"),
   );
+  assert.equal(visualLabAsset?.kind, "asset");
+  assert.equal(visualLabAsset?.browserTtl, 0);
   assert.equal(
     cachePolicy(new Request("https://edge.example/visual-lab?step=3"))?.kind,
     "document",
+  );
+  assert.equal(cachePolicy(new Request("https://edge.example/")), null);
+  assert.equal(
+    cachePolicy(new Request("https://edge.example/visual-lab?step=03")),
+    null,
+  );
+  assert.equal(
+    cachePolicy(new Request("https://edge.example/visual-lab?step=random")),
+    null,
   );
   assert.equal(
     cachePolicy(new Request("https://edge.example/api/status?soft=1"))?.kind,
@@ -74,15 +83,137 @@ test("only safe public GET and HEAD surfaces receive cache policies", () => {
   );
 });
 
-test("document cache keys are deployment-versioned and ignore client step state", () => {
+test("source maps are denied before any Worker cache lookup", async (t) => {
+  const originalCaches = globalThis.caches;
+  const originalFetch = globalThis.fetch;
+  Object.defineProperty(globalThis, "caches", {
+    configurable: true,
+    value: {
+      default: {
+        async match(): Promise<Response> {
+          throw new Error("source maps must not consult the Worker cache");
+        },
+      },
+    },
+  });
+  globalThis.fetch = async (): Promise<Response> => {
+    throw new Error("source maps must not reach the origin");
+  };
+  t.after(() => {
+    Object.defineProperty(globalThis, "caches", {
+      configurable: true,
+      value: originalCaches,
+    });
+    globalThis.fetch = originalFetch;
+  });
+
+  const response = await worker.fetch!(
+    new Request("https://edge.example/assets/index.js.map"),
+    {
+      ASSET_VERSION: "release-42",
+      ORIGIN_URL: "https://origin.example",
+      EDGE_SHARED_SECRET: "worker-secret",
+    } as Env & { EDGE_SHARED_SECRET: string },
+    { waitUntil() {} } as unknown as ExecutionContext,
+  );
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get("x-ict-edge-cache"), "BYPASS");
+  assert.equal(
+    isAllowedEdgeRequest(
+      new Request("https://edge.example/assets/index.js%2Emap"),
+    ),
+    false,
+  );
+});
+
+test("Visual Lab cache keys are deployment-versioned and preserve server step state", () => {
   const request = new Request("https://edge.example/visual-lab?story=liquidity&step=3");
   const policy = cachePolicy(request);
   assert.ok(policy);
   const key = new URL(buildCacheKey(request, "release-42", policy).url);
   assert.equal(key.pathname, "/visual-lab");
   assert.equal(key.searchParams.get("story"), null);
-  assert.equal(key.searchParams.get("step"), null);
+  assert.equal(key.searchParams.get("step"), "3");
   assert.equal(key.searchParams.get("__ict_edge_version"), "release-42");
+
+  const otherStep = new URL(
+    buildCacheKey(
+      new Request("https://edge.example/visual-lab?step=6"),
+      "release-42",
+      policy,
+    ).url,
+  );
+  assert.notEqual(otherStep.href, key.href);
+});
+
+test("static asset cache keys discard arbitrary caller query variants", () => {
+  const first = new Request(
+    "https://edge.example/visual-lab/assets/visual-lab.js?nonce=one",
+  );
+  const second = new Request(
+    "https://edge.example/visual-lab/assets/visual-lab.js?nonce=two",
+  );
+  const policy = cachePolicy(first);
+  assert.ok(policy);
+  assert.equal(
+    buildCacheKey(first, "release-42", policy).url,
+    buildCacheKey(second, "release-42", policy).url,
+  );
+});
+
+test("Notebook root always reaches the origin availability gate", async (t) => {
+  const originalCaches = globalThis.caches;
+  const originalFetch = globalThis.fetch;
+  let originCalls = 0;
+  const cache = {
+    async match(): Promise<Response | undefined> {
+      throw new Error("Notebook root must not consult the Worker cache");
+    },
+    async put(): Promise<void> {
+      throw new Error("Notebook root must not populate the Worker cache");
+    },
+  };
+  Object.defineProperty(globalThis, "caches", {
+    configurable: true,
+    value: { default: cache },
+  });
+  globalThis.fetch = async (): Promise<Response> => {
+    originCalls += 1;
+    return originCalls === 1
+      ? new Response("healthy notebook")
+      : new Response("graph unavailable", { status: 503 });
+  };
+  t.after(() => {
+    Object.defineProperty(globalThis, "caches", {
+      configurable: true,
+      value: originalCaches,
+    });
+    globalThis.fetch = originalFetch;
+  });
+
+  const env = {
+    ASSET_VERSION: "release-42",
+    ORIGIN_URL: "https://origin.example",
+    EDGE_SHARED_SECRET: "worker-secret",
+  } as Env & { EDGE_SHARED_SECRET: string };
+  const ctx = { waitUntil() {} } as unknown as ExecutionContext;
+
+  const healthy = await worker.fetch!(
+    new Request("https://edge.example/"),
+    env,
+    ctx,
+  );
+  assert.equal(healthy.status, 200);
+  assert.equal(healthy.headers.get("x-ict-edge-cache"), "BYPASS");
+
+  const outage = await worker.fetch!(
+    new Request("https://edge.example/"),
+    env,
+    ctx,
+  );
+  assert.equal(outage.status, 503);
+  assert.equal(outage.headers.get("x-ict-edge-cache"), "BYPASS");
+  assert.equal(originCalls, 2);
 });
 
 test("origin requests strip caller credentials and inject the private edge credential", async () => {

@@ -7,6 +7,8 @@ const documentsQueryUrl = new URL("../../queries/documents.gq", import.meta.url)
 const citationsQueryUrl = new URL("../../queries/citations.gq", import.meta.url);
 const notebookUrl = new URL("../ict-knowledge.notebook.yaml", import.meta.url);
 const neoIndustrialUrl = new URL("../public/neo-industrial.js", import.meta.url);
+const interfaceServerUrl = new URL("../src/server.ts", import.meta.url);
+const edgeConfigUrl = new URL("../../deploy/cloudflare/wrangler.jsonc", import.meta.url);
 
 const expectedColumns: Record<string, readonly string[]> = {
   projection_status: [
@@ -271,4 +273,18 @@ test("notebook defaults target populated normalized search and provenance states
   assert.match(neoIndustrial, /new MutationObserver\(schedulePresentationEnhancement\)/);
   assert.match(neoIndustrial, /badge\.dataset\.neoEnum = value/);
   assert.match(neoIndustrial, /card\.dataset\.neoContext = cardContext\(card\.id\)/);
+});
+
+test("browser and edge asset caches share one release identity", async () => {
+  const [server, edgeConfigSource] = await Promise.all([
+    readFile(interfaceServerUrl, "utf8"),
+    readFile(edgeConfigUrl, "utf8"),
+  ]);
+  const interfaceVersion = /NEO_INDUSTRIAL_ASSET_VERSION = "([^"]+)"/.exec(server)?.[1];
+  const edgeVersion = (JSON.parse(edgeConfigSource) as {
+    vars?: { ASSET_VERSION?: string };
+  }).vars?.ASSET_VERSION;
+
+  assert.ok(interfaceVersion, "interface asset version must be declared");
+  assert.equal(interfaceVersion, edgeVersion);
 });

@@ -155,7 +155,8 @@ test("BFF serves the notebook shell without exposing the token and injects it up
 
   const index = await fetch(`${appUrl}/`).then((response) => response.text());
   assert.match(index, /Concept<br>Signal Atlas/);
-  assert.match(index, /neo-industrial\.css/);
+  assert.match(index, /neo-industrial\.css\?v=2026-08-06\.2/);
+  assert.match(index, /neo-industrial\.js\?v=2026-08-06\.2/);
   assert.match(index, /window\.__DASHBOOK__/);
   assert.match(index, /VISUAL LAB \/ GUIDED EXPLANATIONS/);
   assert.doesNotMatch(index, /classList\.add\(['"]dark['"]\)/);

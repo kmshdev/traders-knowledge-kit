@@ -33,6 +33,7 @@ import {
 } from "./visual-lab-presenter.js";
 
 const MAX_PROXY_BODY = 2 * 1024 * 1024;
+const NEO_INDUSTRIAL_ASSET_VERSION = "2026-08-06.2";
 const MIME: Readonly<Record<string, string>> = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -352,14 +353,17 @@ async function sendIndex(
 
   const additions =
     `<meta name="theme-color" content="#efe3cf">` +
-    `<link rel="stylesheet" href="/neo-industrial.css">` +
+    `<link rel="stylesheet" href="${neoIndustrialAsset("css")}">` +
     `<script>window.__DASHBOOK__=${pageConfig}</script>`;
   const shell = industrialShell(config);
 
   const html = source
     .replace("</head>", `${additions}</head>`)
     .replace(/<body([^>]*)>/, (body) => `${body}${shell.header}`)
-    .replace("</body>", `${shell.footer}<script src="/neo-industrial.js"></script></body>`);
+    .replace(
+      "</body>",
+      `${shell.footer}<script src="${neoIndustrialAsset("js")}"></script></body>`,
+    );
   sendBuffer(response, 200, "text/html; charset=utf-8", Buffer.from(html), headOnly);
 }
 
@@ -383,7 +387,7 @@ function sendOfflineIndex(
   <meta name="theme-color" content="#efe3cf">
   <meta name="description" content="TRACE graph recovery console.">
   <title>Graph recovery · Concept Signal Atlas</title>
-  <link rel="stylesheet" href="/neo-industrial.css">
+  <link rel="stylesheet" href="${neoIndustrialAsset("css")}">
 </head>
 <body class="neo-recovery-page">
   ${shell.header}
@@ -446,7 +450,7 @@ function sendVisualLab(
   <meta name="theme-color" content="#efe3cf">
   <meta name="description" content="Governed multi-step visual explanations for ICT concepts.">
   <title>Visual Lab · ${escapeHtml(story.title)}</title>
-  <link rel="stylesheet" href="/neo-industrial.css">
+  <link rel="stylesheet" href="${neoIndustrialAsset("css")}">
   <link rel="stylesheet" href="/visual-lab/assets/visual-lab.css">
   <script type="module" src="/visual-lab/assets/visual-lab.js"></script>
 </head>
@@ -563,6 +567,10 @@ function industrialShell(config: GraphRuntimeConfig): {
     footer: `
 <footer class="neo-footer"><span>ALL TIMES // NEW YORK</span><span>CANONICAL SOURCE // MARKDOWN</span><span>OMNIGRAPH ${graphId.toUpperCase()}</span></footer>`,
   };
+}
+
+function neoIndustrialAsset(extension: "css" | "js"): string {
+  return `/neo-industrial.${extension}?v=${NEO_INDUSTRIAL_ASSET_VERSION}`;
 }
 
 async function proxyOmnigraph(

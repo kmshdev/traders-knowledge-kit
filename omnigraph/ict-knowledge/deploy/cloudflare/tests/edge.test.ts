@@ -157,6 +157,8 @@ test("a HEAD cache miss cannot poison the shared GET cache key", async (t) => {
 
   const head = await worker.fetch!(new Request(url, { method: "HEAD" }), env, ctx);
   assert.equal(head.headers.get("x-ict-edge-cache"), "BYPASS");
+  assert.equal(head.headers.get("cache-control"), "no-store");
+  assert.equal(head.headers.get("cdn-cache-control"), "no-store");
   assert.equal(await head.text(), "");
   assert.deepEqual(originMethods, ["HEAD"]);
   assert.equal(stored.size, 0);

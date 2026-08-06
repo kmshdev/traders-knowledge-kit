@@ -60,7 +60,9 @@ const worker = {
       );
       failureStage = "fetch";
       const upstream = await fetch(upstreamRequest);
-      const response = withCachePolicy(upstream, policy);
+      const response = request.method === "HEAD"
+        ? withoutCaching(upstream)
+        : withCachePolicy(upstream, policy);
 
       if (request.method === "GET" && cacheKey && policy && response.ok) {
         const stored = new Response(response.body, response);
@@ -230,6 +232,16 @@ function withCachePolicy(
     `public, max-age=${policy.browserTtl}, s-maxage=${policy.edgeTtl}`,
   );
   response.headers.set("cdn-cache-control", `max-age=${policy.edgeTtl}`);
+  return response;
+}
+
+function withoutCaching(upstream: Response): Response {
+  const response = new Response(upstream.body, upstream);
+  // Cloudflare's CDN may cache a HEAD response independently of the Worker
+  // Cache API. A cached bodyless HEAD can then be selected for the shared GET
+  // cache key, so every HEAD response must remain non-cacheable.
+  response.headers.set("cache-control", "no-store");
+  response.headers.set("cdn-cache-control", "no-store");
   return response;
 }
 

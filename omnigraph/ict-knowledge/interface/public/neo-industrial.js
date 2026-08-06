@@ -25,6 +25,13 @@
     },
   };
   var integerFormatter = new Intl.NumberFormat("en-US");
+  var confidenceEnums = {
+    high: true,
+    medium: true,
+    "community-attributed": true,
+    disputed: true,
+    "demo-stage": true,
+  };
 
   function write(element, value) {
     if (element) element.textContent = value;
@@ -63,20 +70,52 @@
     });
   }
 
-  var emptyStateUpdateScheduled = false;
-  function scheduleEmptyStateEnhancement() {
-    if (emptyStateUpdateScheduled) return;
-    emptyStateUpdateScheduled = true;
-    window.requestAnimationFrame(function () {
-      emptyStateUpdateScheduled = false;
-      enhanceEmptyStates();
+  function cardContext(cardId) {
+    if (/source|citation/.test(cardId)) return "provenance";
+    if (/status|quality|projection/.test(cardId)) return "system";
+    if (/signal|input|query/.test(cardId)) return "signal";
+    if (/result|slice|network|section|map/.test(cardId)) return "index";
+    if (/selected|governed|concept/.test(cardId)) return "record";
+    return "reference";
+  }
+
+  function enhanceConfidenceBadges() {
+    document.querySelectorAll('#root [data-slot="badge"]').forEach(function (badge) {
+      var value = badge.textContent.trim().toLowerCase();
+      if (confidenceEnums[value]) {
+        badge.dataset.neoEnum = value;
+      } else {
+        badge.removeAttribute("data-neo-enum");
+      }
     });
   }
 
-  enhanceEmptyStates();
+  function enhanceCards() {
+    document.querySelectorAll('#root [data-slot="card"][id]').forEach(function (card) {
+      card.dataset.neoContext = cardContext(card.id);
+    });
+  }
+
+  function enhanceNotebookPresentation() {
+    enhanceEmptyStates();
+    enhanceConfidenceBadges();
+    enhanceCards();
+  }
+
+  var presentationUpdateScheduled = false;
+  function schedulePresentationEnhancement() {
+    if (presentationUpdateScheduled) return;
+    presentationUpdateScheduled = true;
+    window.requestAnimationFrame(function () {
+      presentationUpdateScheduled = false;
+      enhanceNotebookPresentation();
+    });
+  }
+
+  enhanceNotebookPresentation();
   var notebookRoot = document.getElementById("root");
   if (notebookRoot) {
-    new MutationObserver(scheduleEmptyStateEnhancement).observe(notebookRoot, {
+    new MutationObserver(schedulePresentationEnhancement).observe(notebookRoot, {
       childList: true,
       subtree: true,
     });

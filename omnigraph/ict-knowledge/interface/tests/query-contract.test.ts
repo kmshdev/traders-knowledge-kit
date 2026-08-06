@@ -268,5 +268,7 @@ test("notebook defaults target populated normalized search and provenance states
     neoIndustrial,
     /All concepts have a citation path\. No untraced units found\./,
   );
-  assert.match(neoIndustrial, /new MutationObserver\(scheduleEmptyStateEnhancement\)/);
+  assert.match(neoIndustrial, /new MutationObserver\(schedulePresentationEnhancement\)/);
+  assert.match(neoIndustrial, /badge\.dataset\.neoEnum = value/);
+  assert.match(neoIndustrial, /card\.dataset\.neoContext = cardContext\(card\.id\)/);
 });

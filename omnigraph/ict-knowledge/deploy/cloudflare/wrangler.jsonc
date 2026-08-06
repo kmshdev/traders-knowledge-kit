@@ -7,7 +7,7 @@
   "workers_dev": true,
   "preview_urls": false,
   "vars": {
-    "ASSET_VERSION": "2026-08-06.1",
+    "ASSET_VERSION": "2026-08-06.2",
     "ORIGIN_URL": "https://ict-knowledge-interface-production.up.railway.app"
   },
   "observability": {

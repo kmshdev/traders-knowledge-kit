@@ -38,7 +38,7 @@ import {
 } from "./visual-lab-presenter.js";
 
 const MAX_PROXY_BODY = 2 * 1024 * 1024;
-const NEO_INDUSTRIAL_ASSET_VERSION = "2026-08-06.2";
+const NEO_INDUSTRIAL_ASSET_VERSION = "2026-08-07.1";
 const MIME: Readonly<Record<string, string>> = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",

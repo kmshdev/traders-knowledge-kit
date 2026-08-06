@@ -7,6 +7,7 @@ const documentsQueryUrl = new URL("../../queries/documents.gq", import.meta.url)
 const citationsQueryUrl = new URL("../../queries/citations.gq", import.meta.url);
 const notebookUrl = new URL("../ict-knowledge.notebook.yaml", import.meta.url);
 const neoIndustrialUrl = new URL("../public/neo-industrial.js", import.meta.url);
+const neoIndustrialCssUrl = new URL("../public/neo-industrial.css", import.meta.url);
 const interfaceServerUrl = new URL("../src/server.ts", import.meta.url);
 const edgeConfigUrl = new URL("../../deploy/cloudflare/wrangler.jsonc", import.meta.url);
 
@@ -245,10 +246,11 @@ test("stored queries preserve the notebook's stable column contract", async () =
 });
 
 test("notebook defaults target populated normalized search and provenance states", async () => {
-  const [queries, notebook, neoIndustrial] = await Promise.all([
+  const [queries, notebook, neoIndustrial, neoIndustrialCss] = await Promise.all([
     readFile(conceptsQueryUrl, "utf8"),
     readFile(notebookUrl, "utf8"),
     readFile(neoIndustrialUrl, "utf8"),
+    readFile(neoIndustrialCssUrl, "utf8"),
   ]);
   assert.match(queries, /search\(\$c\.searchText, \$q\)/);
   assert.match(notebook, /default: fair value gap/);
@@ -270,9 +272,21 @@ test("notebook defaults target populated normalized search and provenance states
     neoIndustrial,
     /All concepts have a citation path\. No untraced units found\./,
   );
-  assert.match(neoIndustrial, /new MutationObserver\(schedulePresentationEnhancement\)/);
+  assert.match(neoIndustrial, /function shouldEnhanceForMutations\(records\)/);
+  assert.match(neoIndustrial, /new MutationObserver\(function \(records\)/);
   assert.match(neoIndustrial, /badge\.dataset\.neoEnum = value/);
   assert.match(neoIndustrial, /card\.dataset\.neoContext = cardContext\(card\.id\)/);
+  assert.match(neoIndustrial, /function enhanceReferenceNetwork\(\)/);
+  assert.match(neoIndustrial, /new IntersectionObserver\(/);
+  assert.match(neoIndustrial, /row\.sourceRow\.click\(\)/);
+  assert.match(neoIndustrial, /scroller\.scrollBy\(\{/);
+  assert.match(neoIndustrial, /tableViewport\.hidden = true/);
+  assert.match(neoIndustrial, /previous\.neoTableViewport === tableViewport/);
+  assert.match(neoIndustrial, /tableViewport\.classList\.remove\("neo-context-network__table"\)/);
+  assert.match(neoIndustrial, /listButton\.setAttribute\("aria-controls", tableViewport\.id\)/);
+  assert.match(neoIndustrialCss, /scroll-snap-type: x proximity/);
+  assert.match(neoIndustrialCss, /\.neo-network-edge\.is-active/);
+  assert.match(neoIndustrialCss, /\.neo-context-network__table\[hidden\]/);
 });
 
 test("browser and edge asset caches share one release identity", async () => {

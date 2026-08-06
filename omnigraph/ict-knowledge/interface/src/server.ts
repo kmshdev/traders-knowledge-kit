@@ -188,7 +188,15 @@ async function routeRequest(
     return;
   }
 
-  if (!isAuthorizedEdgeRequest(request, config.edgeSharedSecret)) {
+  const isAuthorized = isAuthorizedEdgeRequest(
+    request,
+    config.edgeSharedSecret,
+  );
+  if (!isAuthorized) {
+    if (shouldRedirectPublicRoot(request, url, method, config)) {
+      sendPublicRedirect(response, config.publicAppUrl!, method === "HEAD");
+      return;
+    }
     sendText(response, 404, "404 Not Found");
     return;
   }
@@ -755,6 +763,49 @@ function isAuthorizedEdgeRequest(
     expectedBytes.byteLength === suppliedBytes.byteLength &&
     timingSafeEqual(expectedBytes, suppliedBytes)
   );
+}
+
+function shouldRedirectPublicRoot(
+  request: IncomingMessage,
+  url: URL,
+  method: string,
+  config: GraphRuntimeConfig,
+): boolean {
+  if (
+    !config.edgeSharedSecret ||
+    !config.publicAppUrl ||
+    !config.publicRedirectHosts ||
+    request.headers["x-edge-auth"] !== undefined ||
+    (method !== "GET" && method !== "HEAD") ||
+    url.pathname !== "/" ||
+    url.search !== ""
+  ) {
+    return false;
+  }
+  const suppliedHost = request.headers.host;
+  if (typeof suppliedHost !== "string" || suppliedHost.includes(",")) {
+    return false;
+  }
+  let hostname: string;
+  try {
+    hostname = new URL(`http://${suppliedHost}`).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  return config.publicRedirectHosts.includes(hostname);
+}
+
+function sendPublicRedirect(
+  response: ServerResponse,
+  location: string,
+  headOnly: boolean,
+): void {
+  response.writeHead(308, {
+    "cache-control": "no-store",
+    "content-length": "0",
+    location,
+  });
+  response.end(headOnly ? undefined : "");
 }
 
 async function readBody(request: IncomingMessage): Promise<Buffer> {

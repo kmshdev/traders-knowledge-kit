@@ -293,6 +293,8 @@ test("configured edge secret shields application routes but leaves Railway healt
     branch: "main",
     token: "reader-token",
     edgeSharedSecret,
+    publicAppUrl: "https://public.example.test/",
+    publicRedirectHosts: ["127.0.0.1"],
     host: "127.0.0.1",
     port: 0,
   };
@@ -336,7 +338,23 @@ test("configured edge secret shields application routes but leaves Railway healt
     service: "ict-knowledge-interface",
   });
   assert.equal((await fetch(`${appUrl}/healthz`)).status, 200);
-  assert.equal((await fetch(`${appUrl}/`)).status, 404);
+  const publicRoot = await fetch(`${appUrl}/`, { redirect: "manual" });
+  assert.equal(publicRoot.status, 308);
+  assert.equal(publicRoot.headers.get("location"), "https://public.example.test/");
+  assert.equal(publicRoot.headers.get("cache-control"), "no-store");
+  assert.equal(await publicRoot.text(), "");
+  const publicRootHead = await fetch(`${appUrl}/`, {
+    method: "HEAD",
+    redirect: "manual",
+  });
+  assert.equal(publicRootHead.status, 308);
+  assert.equal(publicRootHead.headers.get("location"), "https://public.example.test/");
+  assert.equal((await fetch(`${appUrl}/?probe=1`, { redirect: "manual" })).status, 404);
+  assert.equal((await fetch(`${appUrl}/visual-lab`, { redirect: "manual" })).status, 404);
+  assert.equal(
+    await statusWithHost(`${appUrl}/`, "not-allowlisted.example.test"),
+    404,
+  );
   assert.equal(
     (await fetch(`${appUrl}/`, { headers: { "x-edge-auth": "wrong" } })).status,
     404,
@@ -508,6 +526,16 @@ async function close(server: Server): Promise<void> {
   if (!server.listening) return;
   await new Promise<void>((resolvePromise, reject) => {
     server.close((error) => (error ? reject(error) : resolvePromise()));
+  });
+}
+
+async function statusWithHost(url: string, host: string): Promise<number> {
+  return new Promise<number>((resolvePromise, reject) => {
+    const request = http.get(url, { headers: { host } }, (response) => {
+      response.resume();
+      response.once("end", () => resolvePromise(response.statusCode ?? 0));
+    });
+    request.once("error", reject);
   });
 }
 

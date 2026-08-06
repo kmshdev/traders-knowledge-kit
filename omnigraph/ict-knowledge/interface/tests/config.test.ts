@@ -21,6 +21,8 @@ test("loadRuntimeConfig normalizes URLs and validates ports", () => {
     OMNIGRAPH_DEFAULT_BRANCH: "review",
     OMNIGRAPH_TOKEN: " secret-token ",
     EDGE_SHARED_SECRET: " edge-secret ",
+    PUBLIC_APP_URL: "https://public.example.test/",
+    PUBLIC_REDIRECT_HOSTS: " APP.EXAMPLE.TEST,legacy.example.test,app.example.test ",
     INTERFACE_HOST: "127.0.0.1",
     INTERFACE_PORT: "0",
   });
@@ -28,10 +30,46 @@ test("loadRuntimeConfig normalizes URLs and validates ports", () => {
   assert.equal(config.baseUrl, "https://graph.example.test/root");
   assert.equal(config.token, "secret-token");
   assert.equal(config.edgeSharedSecret, "edge-secret");
+  assert.equal(config.publicAppUrl, "https://public.example.test/");
+  assert.deepEqual(config.publicRedirectHosts, [
+    "app.example.test",
+    "legacy.example.test",
+  ]);
   assert.equal(config.port, 0);
   assert.throws(
     () => loadRuntimeConfig({ INTERFACE_PORT: "70000" }),
     /INTERFACE_PORT/,
+  );
+});
+
+test("loadRuntimeConfig rejects incomplete or unsafe redirect configuration", () => {
+  assert.throws(
+    () => loadRuntimeConfig({ PUBLIC_APP_URL: "https://public.example.test/" }),
+    /configured together/,
+  );
+  assert.throws(
+    () =>
+      loadRuntimeConfig({
+        PUBLIC_APP_URL: "http://public.example.test/",
+        PUBLIC_REDIRECT_HOSTS: "app.example.test",
+      }),
+    /HTTPS origin URL/,
+  );
+  assert.throws(
+    () =>
+      loadRuntimeConfig({
+        PUBLIC_APP_URL: "https://public.example.test/path",
+        PUBLIC_REDIRECT_HOSTS: "app.example.test",
+      }),
+    /HTTPS origin URL/,
+  );
+  assert.throws(
+    () =>
+      loadRuntimeConfig({
+        PUBLIC_APP_URL: "https://public.example.test/",
+        PUBLIC_REDIRECT_HOSTS: "app.example.test:443",
+      }),
+    /without ports/,
   );
 });
 

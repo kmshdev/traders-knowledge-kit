@@ -97,4 +97,5 @@ All TFs. HTF SD projections often align with HTF DOL (PWH, PMH, etc.) — when a
 
 ## Citations
 
-- `ICT-2017-OTE`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2017-OTE` — Optimal Trade Entry (.62 / .705 / .79).
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.

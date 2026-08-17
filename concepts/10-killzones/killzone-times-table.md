@@ -111,4 +111,5 @@ Reference for any TF; the table itself is timeframe-agnostic.
 
 ## Citations
 
-- `ICT-2016-KILLZONES`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2016-KILLZONES` — Asia / London open / NY AM / London close killzones.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.

@@ -100,6 +100,7 @@ M15 / H1 — read at the end of Asia (~03:00 NY).
 
 ## Citations
 
-- `ICT-2017-CHARTER-OVERVIEW`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2017-CHARTER-OVERVIEW` — refinements year.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.
 
 > Confidence is `medium` because Asian-bias heuristics are taught informally across the ICT community with several variants; ICT's own framing emphasizes HTF bias as primary.

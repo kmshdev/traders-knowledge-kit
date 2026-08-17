@@ -101,4 +101,5 @@ All TFs that support OBs (M5+ generally; M1 OBs are noisy).
 
 ## Citations
 
-- `ICT-2017-CHARTER-OVERVIEW`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2017-CHARTER-OVERVIEW` — refinements year.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.

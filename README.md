@@ -68,7 +68,7 @@ Era coverage:
 
 ## Scope
 
-This is a **definitional library**. It does not contain:
+The ICT corpus is a **definitional library**. It does not contain:
 
 - Trading algorithms or backtests
 - Live market data feeds
@@ -77,6 +77,8 @@ This is a **definitional library**. It does not contain:
 - Personal opinions on what "works"
 
 Those belong in separate trading projects. The library's value is precision and consistency — describe the framework neutrally, let the reader form their own conclusions.
+
+The repository also contains the `omnigraph/ict-knowledge/` projection: a deterministic, read-only knowledge graph with Notebook, typed SDK, MCP, and deployment surfaces for searching and presenting this corpus. The Markdown corpus remains the editorial authority. The projection does not add trading algorithms, backtests, market-data feeds, broker actions, or performance claims.
 
 ## File format
 

@@ -95,4 +95,4 @@ M15+. HTF Unicorns (H4, D) are the most-cited variant.
 
 ## Citations
 
-- `ICT-2023-UNICORN`.
+- `ICT-2023-UNICORN` — Unicorn Model.

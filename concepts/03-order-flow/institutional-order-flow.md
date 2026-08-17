@@ -98,4 +98,5 @@ M5–D.
 
 ## Citations
 
-- `ICT-2016-MENTORSHIP-OVERVIEW`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2016-MENTORSHIP-OVERVIEW` — full course index, ~50 lectures across 12 months.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.

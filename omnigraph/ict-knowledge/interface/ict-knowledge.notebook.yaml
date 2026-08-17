@@ -1,0 +1,471 @@
+version: 1
+title: TRACE / ICT Knowledge Operations
+server: http://127.0.0.1:8080
+graph: ict-knowledge
+
+# This notebook is intentionally read-only. Every data cell invokes a stored
+# query registered by cluster.yaml; raw GQ never crosses the browser boundary.
+cells:
+  - id: concept-search-signal
+    tab: Signal index
+    lens: TextInput
+    width: third
+    height: short
+    props:
+      label: Search signal
+      placeholder: fair value gap or fvg
+      value: { $bindState: /search/query }
+
+  - id: concept-search-results
+    tab: Signal index
+    lens: Table
+    width: two-thirds
+    height: tall
+    query:
+      ref: search_concepts
+      params: { q: { $state: /search/query, default: fair value gap } }
+    props:
+      dense: true
+      empty_text: No concepts match this search. Try another concept name or abbreviation.
+      select_state: /selected/concept
+      select_column: id
+      columns:
+        - { key: id, label: Unit ID, copy: true }
+        - { key: title, label: Concept }
+        - { key: confidence, label: Confidence, badge: true }
+        - { key: yearIntroduced, label: Introduced, align: right }
+
+  - id: semantic-search-signal
+    tab: Signal index
+    lens: TextInput
+    width: third
+    height: short
+    props:
+      label: Semantic signal
+      placeholder: three candle price imbalance
+      value: { $bindState: /semantic/query }
+
+  - id: semantic-search-results
+    tab: Signal index
+    lens: Table
+    width: two-thirds
+    height: tall
+    query:
+      ref: semantic_search_concepts
+      params: { q: { $state: /semantic/query, default: three candle price imbalance } }
+    props:
+      dense: true
+      empty_text: No semantic neighbors were returned. Check graph embedding readiness.
+      select_state: /selected/concept
+      select_column: id
+      columns:
+        - { key: id, label: Unit ID, copy: true }
+        - { key: title, label: Concept }
+        - { key: confidence, label: Confidence, badge: true }
+        - { key: yearIntroduced, label: Introduced, align: right }
+
+  - id: selected-concept-context
+    tab: Signal index
+    lens: Card
+    width: third
+    height: medium
+    query:
+      ref: concept_context
+      params: { id: { $state: /selected/concept, default: fair-value-gap } }
+    props:
+      title_column: title
+      empty_text: Select a concept from the signal index.
+      fields:
+        - { key: id, label: Unit ID, copy: true }
+        - { key: confidence, label: Confidence, badge: true }
+        - { key: categoryName, label: Category }
+        - { key: categoryId, label: Category ID }
+        - { key: yearIntroduced, label: Introduced }
+        - { key: yearRefined, label: Refined }
+        - { key: path, label: Canonical file, copy: true }
+
+  - id: selected-concept-definition
+    tab: Signal index
+    lens: Text
+    width: two-thirds
+    height: medium
+    query:
+      ref: get_concept
+      params: { id: { $state: /selected/concept, default: fair-value-gap } }
+    props:
+      title_column: title
+      text_column: definition
+      empty_text: Select a concept to inspect its governed definition.
+
+  - id: reference-network
+    tab: Context network
+    lens: Table
+    width: two-thirds
+    height: tall
+    query:
+      ref: reference_neighbors
+      params: { id: { $state: /selected/concept, default: fair-value-gap } }
+    props:
+      dense: true
+      select_state: /selected/concept
+      select_column: id
+      columns:
+        - { key: id, label: Linked unit, copy: true }
+        - { key: title, label: Related concept }
+        - { key: confidence, label: Confidence, badge: true }
+        - { key: yearIntroduced, label: Year, align: right }
+
+  - id: alias-resolver-input
+    tab: Context network
+    lens: TextInput
+    width: third
+    height: short
+    props:
+      label: Alias decoder
+      placeholder: fvg
+      value: { $bindState: /alias/normalized }
+
+  - id: alias-resolver-results
+    tab: Context network
+    lens: Table
+    width: third
+    height: medium
+    query:
+      ref: resolve_alias
+      params: { normalized: { $state: /alias/normalized, default: fvg } }
+    props:
+      dense: true
+      select_state: /selected/concept
+      select_column: id
+      columns:
+        - { key: label, label: Alias }
+        - { key: id, label: Unit ID, copy: true }
+        - { key: confidence, label: Confidence, badge: true }
+
+  - id: category-slice
+    tab: Taxonomy
+    lens: Table
+    width: full
+    height: tall
+    query:
+      ref: concepts_by_category
+      params: { categoryId: { $state: /filters/category, default: 06-fair-value-gaps } }
+    controls:
+      - lens: Select
+        props:
+          label: Category channel
+          options:
+            - 01-market-structure
+            - 02-liquidity
+            - 03-order-flow
+            - 04-time-cycles
+            - 05-pd-arrays
+            - 06-fair-value-gaps
+            - 07-order-blocks
+            - 08-breaker-blocks
+            - 09-displacement
+            - 10-killzones
+            - 11-silver-bullet
+            - 12-power-of-three
+            - 13-judas-swing
+            - 14-asian-range
+            - 15-sessions
+            - 16-smt-divergence
+            - 17-optimal-trade-entry
+            - 18-mitigation
+            - 19-rejection-blocks
+            - 20-turtle-soup
+            - 21-crt
+            - 22-quarterly-theory
+            - 23-ipda
+            - 24-amd-cycle
+            - 25-htf-bias
+            - 26-imbalance
+            - 27-equilibrium
+            - 28-fibonacci-levels
+            - 29-stop-runs
+            - 30-news-driven
+            - 31-models
+            - 32-risk-management
+          value: { $bindState: /filters/category }
+    props:
+      dense: true
+      select_state: /selected/concept
+      select_column: id
+      columns:
+        - { key: id, label: Unit ID, copy: true }
+        - { key: title, label: Concept }
+        - { key: confidence, label: Confidence, badge: true }
+        - { key: yearIntroduced, label: Introduced, align: right }
+        - { key: yearRefined, label: Refined, align: right }
+
+  - id: confidence-slice
+    tab: Taxonomy
+    lens: Table
+    width: half
+    height: tall
+    query:
+      ref: concepts_by_confidence
+      params: { confidence: { $state: /filters/confidence, default: community-attributed } }
+    controls:
+      - lens: Select
+        props:
+          label: Lineage confidence
+          options: [high, medium, community-attributed, disputed, demo-stage]
+          value: { $bindState: /filters/confidence }
+    props:
+      dense: true
+      select_state: /selected/concept
+      select_column: id
+      columns:
+        - { key: id, label: Unit ID }
+        - { key: title, label: Concept }
+        - { key: confidence, label: Confidence, badge: true }
+
+  - id: chronology-slice
+    tab: Taxonomy
+    lens: Table
+    width: half
+    height: tall
+    query:
+      ref: concepts_by_year
+      params: { year: { $state: /filters/year, default: 2022 } }
+    controls:
+      - lens: NumberInput
+        props:
+          label: Year introduced
+          min: 2016
+          max: 2026
+          step: 1
+          value: { $bindState: /filters/year }
+    props:
+      dense: true
+      select_state: /selected/concept
+      select_column: id
+      columns:
+        - { key: id, label: Unit ID }
+        - { key: title, label: Concept }
+        - { key: confidence, label: Confidence, badge: true }
+        - { key: yearRefined, label: Refined, align: right }
+
+  - id: source-id-input
+    tab: Provenance
+    lens: TextInput
+    width: third
+    height: short
+    props:
+      label: Source registry ID
+      placeholder: ICT-2022-MENTORSHIP-OVERVIEW
+      value: { $bindState: /source/id }
+
+  - id: source-impact-map
+    tab: Provenance
+    lens: Table
+    width: two-thirds
+    height: tall
+    query:
+      ref: source_impact
+      params: { sourceId: { $state: /source/id, default: ICT-2022-MENTORSHIP-OVERVIEW } }
+    props:
+      dense: true
+      empty_text: No concepts cite this source ID. Try another registered source.
+      select_state: /selected/concept
+      select_column: id
+      columns:
+        - { key: sourceId, label: Source, copy: true }
+        - { key: description, label: Source note }
+        - { key: id, label: Concept ID, copy: true }
+        - { key: title, label: Concept }
+        - { key: confidence, label: Confidence, badge: true }
+
+  - id: ontology-quality
+    tab: Provenance
+    lens: Table
+    width: full
+    height: medium
+    query: { ref: ontology_quality }
+    props:
+      dense: true
+      empty_text: All concepts have a citation path. No untraced units found.
+      columns:
+        - { key: id, label: Untraced unit, copy: true }
+        - { key: title, label: Concept }
+        - { key: confidence, label: Confidence, badge: true }
+
+  - id: projection-status
+    tab: Wiki corpus
+    lens: Card
+    width: third
+    height: medium
+    query:
+      ref: projection_status
+      params: { projectionId: ict-llmwiki }
+    props:
+      title_column: framework
+      empty_text: Projection manifest is missing. The corpus migration is incomplete.
+      fields:
+        - { key: schemaVersion, label: Projection schema }
+        - { key: corpusSha256, label: Corpus SHA-256, copy: true }
+        - { key: documentCount, label: Documents }
+        - { key: sectionCount, label: Sections }
+        - { key: citationCount, label: Citations }
+        - { key: recordCount, label: Semantic records }
+
+  - id: document-path-input
+    tab: Wiki corpus
+    lens: TextInput
+    width: two-thirds
+    height: short
+    props:
+      label: Governed document path
+      placeholder: concepts/06-fair-value-gaps/fair-value-gap.md
+      value: { $bindState: /document/path }
+
+  - id: governed-document
+    tab: Wiki corpus
+    lens: Text
+    width: full
+    height: tall
+    query:
+      ref: get_wiki_document
+      params: { path: { $state: /document/path, default: concepts/06-fair-value-gaps/fair-value-gap.md } }
+    props:
+      title_column: title
+      text_column: content
+      empty_text: No governed Markdown document exists at this path.
+
+  - id: wiki-semantic-query
+    tab: Wiki search
+    lens: TextInput
+    width: third
+    height: short
+    props:
+      label: Semantic document query
+      placeholder: how is displacement confirmed
+      value: { $bindState: /wiki/query }
+
+  - id: wiki-hybrid-results
+    tab: Wiki search
+    lens: Table
+    width: two-thirds
+    height: tall
+    query:
+      ref: hybrid_search_wiki_sections
+      params: { q: { $state: /wiki/query, default: how is displacement confirmed } }
+    props:
+      dense: true
+      empty_text: No hybrid section matches were returned.
+      columns:
+        - { key: path, label: Document, copy: true }
+        - { key: heading, label: Section }
+        - { key: content, label: Canonical content }
+
+  - id: wiki-bm25-sections
+    tab: Wiki search
+    lens: Table
+    width: third
+    height: tall
+    query:
+      ref: search_wiki_sections
+      params: { q: { $state: /wiki/query, default: how is displacement confirmed } }
+    props:
+      dense: true
+      empty_text: No lexical section matches were returned.
+      columns:
+        - { key: path, label: Document, copy: true }
+        - { key: heading, label: Section }
+        - { key: content, label: Canonical content }
+
+  - id: wiki-semantic-sections
+    tab: Wiki search
+    lens: Table
+    width: two-thirds
+    height: tall
+    query:
+      ref: semantic_search_wiki_sections
+      params: { q: { $state: /wiki/query, default: how is displacement confirmed } }
+    props:
+      dense: true
+      empty_text: No semantic section matches were returned.
+      columns:
+        - { key: path, label: Document, copy: true }
+        - { key: heading, label: Section }
+        - { key: content, label: Canonical content }
+
+  - id: wiki-semantic-documents
+    tab: Wiki search
+    lens: Table
+    width: third
+    height: tall
+    query:
+      ref: semantic_search_wiki_documents
+      params: { q: { $state: /wiki/query, default: how is displacement confirmed } }
+    props:
+      dense: true
+      empty_text: No governed documents matched this query.
+      columns:
+        - { key: path, label: Document, copy: true }
+        - { key: title, label: Title }
+        - { key: kind, label: Kind, badge: true }
+
+  - id: concept-sections
+    tab: Concept anatomy
+    lens: Table
+    width: full
+    height: tall
+    query:
+      ref: concept_sections
+      params: { id: { $state: /selected/concept, default: fair-value-gap } }
+    props:
+      dense: true
+      columns:
+        - { key: ordinal, label: Order, align: right }
+        - { key: heading, label: Governed section }
+        - { key: sectionSlug, label: Section ID, copy: true }
+        - { key: content, label: Canonical content }
+
+  - id: concept-criteria
+    tab: Concept anatomy
+    lens: Table
+    width: half
+    height: medium
+    query:
+      ref: concept_criteria
+      params: { id: { $state: /selected/concept, default: fair-value-gap } }
+    props:
+      dense: true
+      columns:
+        - { key: criterionId, label: Criterion }
+        - { key: expression, label: Formal expression }
+
+  - id: concept-timeframes
+    tab: Concept anatomy
+    lens: Table
+    width: half
+    height: medium
+    query:
+      ref: concept_timeframes
+      params: { id: { $state: /selected/concept, default: fair-value-gap } }
+    props:
+      dense: true
+      columns:
+        - { key: code, label: Timeframe }
+        - { key: kind, label: Applicability, badge: true }
+
+  - id: concept-citations
+    tab: Concept anatomy
+    lens: Table
+    width: full
+    height: tall
+    query:
+      ref: concept_citations
+      params: { id: { $state: /selected/concept, default: fair-value-gap } }
+    props:
+      dense: true
+      empty_text: This concept has no authored citation records; corpus validation should fail.
+      columns:
+        - { key: ordinal, label: Order, align: right }
+        - { key: sourceId, label: Source ID, copy: true }
+        - { key: publisher, label: Publisher }
+        - { key: sourceYear, label: Year, align: right }
+        - { key: note, label: Authored citation note }

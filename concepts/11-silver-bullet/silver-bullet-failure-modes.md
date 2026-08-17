@@ -93,4 +93,5 @@ M1 / M5.
 
 ## Citations
 
-- `ICT-2022-SILVER-BULLET`, `ICT-2025-MACRO-PRECISION`.
+- `ICT-2022-SILVER-BULLET` — three windows formalized: 03–04 NY (London SB), 10–11 NY (NY AM SB), 14–15 NY (NY PM SB).
+- `ICT-2025-MACRO-PRECISION` — macro time precision update + TradingView indicator notes.

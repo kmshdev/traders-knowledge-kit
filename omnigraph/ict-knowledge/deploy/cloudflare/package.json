@@ -1,0 +1,27 @@
+{
+  "name": "@kmsh/ict-knowledge-edge",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "cf-typegen": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "deploy:dry": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy --minify"
+  },
+  "devDependencies": {
+    "@types/node": "24.3.0",
+    "tsx": "4.23.5",
+    "typescript": "5.9.2",
+    "wrangler": "4.118.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "workerd@1.20260730.1": true,
+    "fsevents": false
+  },
+  "overrides": {
+    "undici": "7.29.0"
+  }
+}

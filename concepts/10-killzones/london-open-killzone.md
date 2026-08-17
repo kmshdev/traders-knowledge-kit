@@ -84,4 +84,5 @@ M1 / M5 / M15. The first 30–60 minutes of the killzone (02:00–03:00) typical
 
 ## Citations
 
-- `ICT-2016-KILLZONES`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2016-KILLZONES` — Asia / London open / NY AM / London close killzones.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.

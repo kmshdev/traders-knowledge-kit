@@ -89,4 +89,5 @@ W / MN.
 
 ## Citations
 
-- `ICT-2018-IPDA`, `ICT-2025-ADV-LIQUIDITY`.
+- `ICT-2018-IPDA` — IPDA 20/40/60-day lookback explanation.
+- `ICT-2025-ADV-LIQUIDITY` — October 11 2025: Advanced Liquidity Concepts lecture (PD-array nesting, IPDA quarterly check-ins).

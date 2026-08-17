@@ -96,4 +96,4 @@ M15 / H1 / H4 / D.
 
 ## Citations
 
-- `ICT-2023-NDOG-NWOG`.
+- `ICT-2023-NDOG-NWOG` — New Day / New Week Opening Gap.

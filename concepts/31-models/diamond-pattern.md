@@ -93,6 +93,6 @@ M15+. Daily diamonds are rare and high-conviction; intraday diamonds (M15-H1) ar
 
 ## Citations
 
-- `ICT-2023-DIAMOND`.
+- `ICT-2023-DIAMOND` — Diamond pattern.
 
 > Confidence is `medium` because the Diamond pattern is taught with name variations across the ICT community; the underlying double-sweep mechanic is well-established but the specific "Diamond" label has informal usage.

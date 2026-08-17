@@ -1,0 +1,160 @@
+// TRACE read surface.
+//
+// The graph is a retrieval projection of the governed Markdown wiki. These
+// queries expose exact concept lookup, normalized alias resolution, indexed
+// discovery, taxonomy/chronology filters, provenance, and direct references.
+
+query get_concept($id: String) {
+    match {
+        $c: Concept { slug: $id }
+    }
+    return {
+        $c.slug as id,
+        $c.title as title,
+        $c.definition as definition,
+        $c.confidence as confidence,
+        $c.yearIntroduced as yearIntroduced,
+        $c.yearRefined as yearRefined,
+        $c.tags as tags
+    }
+}
+
+query resolve_alias($normalized: String) {
+    match {
+        $a: Alias { normalized: $normalized }
+        $c hasAlias $a
+    }
+    return {
+        $c.slug as id,
+        $c.title as title,
+        $c.confidence as confidence,
+        $a.label as label
+    }
+    order { $c.title }
+}
+
+query search_concepts($q: String) {
+    match {
+        $c: Concept
+        search($c.title, $q)
+    }
+    return {
+        $c.slug as id,
+        $c.title as title,
+        $c.definition as definition,
+        $c.confidence as confidence,
+        $c.yearIntroduced as yearIntroduced
+    }
+    order { $c.title }
+    limit 25
+}
+
+query concept_context($id: String) {
+    match {
+        $c: Concept { slug: $id }
+        $document documentsConcept $c
+        $c categorizedIn $category
+    }
+    return {
+        $c.slug as id,
+        $c.title as title,
+        $c.definition as definition,
+        $c.confidence as confidence,
+        $c.yearIntroduced as yearIntroduced,
+        $c.yearRefined as yearRefined,
+        $category.slug as categoryId,
+        $category.name as categoryName,
+        $document.path as path,
+        $document.sha256 as sha256
+    }
+}
+
+query concepts_by_category($categoryId: String) {
+    match {
+        $category: Category { slug: $categoryId }
+        $c categorizedIn $category
+    }
+    return {
+        $c.slug as id,
+        $c.title as title,
+        $c.confidence as confidence,
+        $c.yearIntroduced as yearIntroduced,
+        $c.yearRefined as yearRefined
+    }
+    order { $c.title }
+}
+
+query concepts_by_confidence($confidence: String) {
+    match {
+        $c: Concept { confidence: $confidence }
+    }
+    return {
+        $c.slug as id,
+        $c.title as title,
+        $c.confidence as confidence,
+        $c.yearIntroduced as yearIntroduced,
+        $c.yearRefined as yearRefined
+    }
+    order { $c.title }
+}
+
+query concepts_by_year($year: I32) {
+    match {
+        $c: Concept { yearIntroduced: $year }
+    }
+    return {
+        $c.slug as id,
+        $c.title as title,
+        $c.confidence as confidence,
+        $c.yearIntroduced as yearIntroduced,
+        $c.yearRefined as yearRefined
+    }
+    order { $c.title }
+}
+
+query source_impact($sourceId: String) {
+    match {
+        $source: Source { sourceId: $sourceId }
+        $c citesSource $source
+    }
+    return {
+        $source.sourceId as sourceId,
+        $source.description as description,
+        $c.slug as id,
+        $c.title as title,
+        $c.confidence as confidence
+    }
+    order { $c.title }
+}
+
+// ReferencesConcept preserves the direction authored in each concept file.
+// The undirected form retrieves both authored references and inbound mentions
+// without materializing inferred reverse edges.
+query reference_neighbors($id: String) {
+    match {
+        $c: Concept { slug: $id }
+        $c <referencesConcept> $neighbor
+    }
+    return {
+        $neighbor.slug as id,
+        $neighbor.title as title,
+        $neighbor.confidence as confidence,
+        $neighbor.yearIntroduced as yearIntroduced
+    }
+    order { $neighbor.title }
+}
+
+// Projection completeness check: a healthy graph returns zero rows because
+// every governed Concept must be traceable to its source WikiDocument.
+query ontology_quality() {
+    match {
+        $c: Concept
+        not { $_ documentsConcept $c }
+    }
+    return {
+        $c.slug as id,
+        $c.title as title,
+        $c.confidence as confidence
+    }
+    order { $c.title }
+}

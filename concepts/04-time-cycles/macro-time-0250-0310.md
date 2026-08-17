@@ -78,4 +78,5 @@ M1 / M5.
 
 ## Citations
 
-- `ICT-2022-MACROS`, `ICT-2025-MACRO-PRECISION`.
+- `ICT-2022-MACROS` — macro time windows introduced.
+- `ICT-2025-MACRO-PRECISION` — macro time precision update + TradingView indicator notes.

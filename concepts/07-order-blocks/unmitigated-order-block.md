@@ -84,4 +84,5 @@ All TFs.
 
 ## Citations
 
-- `ICT-2016-OB-INTRO`, `ICT-2022-MENTORSHIP-OVERVIEW`.
+- `ICT-2016-OB-INTRO` — bullish / bearish order block first definition.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.

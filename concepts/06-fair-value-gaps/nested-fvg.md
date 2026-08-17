@@ -97,4 +97,5 @@ Multi-TF by definition. Common pairings: H4-FVG with M15-FVG nested; H1-FVG with
 
 ## Citations
 
-- `ICT-2022-MENTORSHIP-OVERVIEW`, `ICT-2025-ADV-LIQUIDITY`.
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.
+- `ICT-2025-ADV-LIQUIDITY` — October 11 2025: Advanced Liquidity Concepts lecture (PD-array nesting, IPDA quarterly check-ins).

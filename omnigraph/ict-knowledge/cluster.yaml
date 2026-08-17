@@ -1,0 +1,18 @@
+version: 1
+
+metadata:
+  name: ict-knowledge
+
+state:
+  backend: cluster
+  lock: true
+
+graphs:
+  ict-knowledge:
+    schema: schema.pg
+    queries: queries/
+
+policies:
+  ict-knowledge:
+    file: policy.yaml
+    applies_to: [ict-knowledge]

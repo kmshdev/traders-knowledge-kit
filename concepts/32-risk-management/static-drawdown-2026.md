@@ -101,6 +101,6 @@ All TFs.
 
 ## Citations
 
-- `ICT-2026-STATIC-DD`.
+- `ICT-2026-STATIC-DD` — 2026 commentary on static drawdown prop-firm rule shift.
 
 > Confidence is `medium` because static-drawdown adoption varies by firm; verify the specific rule set per prop firm before adapting strategy.

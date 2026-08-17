@@ -93,4 +93,6 @@ D / W / MN.
 
 ## Citations
 
-- `ICT-2016-PO3`, `ICT-2022-MENTORSHIP-OVERVIEW`, `ICT-2023-QUARTERLY-THEORY`.
+- `ICT-2016-PO3` — Power of Three (Accumulation / Manipulation / Distribution).
+- `ICT-2022-MENTORSHIP-OVERVIEW` — 2022 mentorship season.
+- `ICT-2023-QUARTERLY-THEORY` — Quarterly Theory taught publicly (yearly / monthly / weekly / daily / 90-min quarters).

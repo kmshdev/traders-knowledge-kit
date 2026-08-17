@@ -1,0 +1,37 @@
+# Graph-bound least-privilege policy for the TRACE projection.
+#
+# Runtime bearer-token configuration maps deployment credentials to these
+# stable actor IDs. Readers can invoke the stored read-only query surface;
+# the admin actor is reserved for projection refreshes and schema operations.
+
+version: 1
+
+groups:
+  readers: [act-reader, act-admin]
+  admins: [act-admin]
+
+protected_branches: [main]
+
+rules:
+  - id: readers-invoke-stored-queries
+    allow:
+      actors: { group: readers }
+      actions: [invoke_query]
+
+  - id: readers-read-any-branch
+    allow:
+      actors: { group: readers }
+      actions: [read, export]
+      branch_scope: any
+
+  - id: admins-refresh-projection
+    allow:
+      actors: { group: admins }
+      actions: [change]
+      branch_scope: any
+
+  - id: admins-manage-graph
+    allow:
+      actors: { group: admins }
+      actions: [schema_apply, branch_create, branch_delete, branch_merge]
+      target_branch_scope: any

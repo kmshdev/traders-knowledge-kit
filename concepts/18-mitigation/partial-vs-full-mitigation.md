@@ -94,4 +94,5 @@ All TFs.
 
 ## Citations
 
-- `ICT-2017-CHARTER-OVERVIEW`, `ICT-2025-CE-PRIMARY-ENTRY`.
+- `ICT-2017-CHARTER-OVERVIEW` — refinements year.
+- `ICT-2025-CE-PRIMARY-ENTRY` — multiple 2025 videos reinforcing CE as the algorithmic entry zone.

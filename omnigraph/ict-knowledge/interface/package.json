@@ -1,0 +1,37 @@
+{
+  "name": "@kmsh/ict-knowledge-interface",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "npm run build:visual-lab && tsc -p tsconfig.json",
+    "build:visual-lab": "rspack build --config rspack.config.mjs",
+    "predev": "npm run build:visual-lab",
+    "dev": "tsx src/server.ts",
+    "start": "node dist/server.js",
+    "mcp": "tsx src/mcp.ts",
+    "mcp:start": "node dist/mcp.js",
+    "notebook:validate": "notebook validate ict-knowledge.notebook.yaml --server ${OMNIGRAPH_BASE_URL:-http://127.0.0.1:8080} --graph ${OMNIGRAPH_GRAPH_ID:-ict-knowledge} --token ${OMNIGRAPH_TOKEN:-} --json",
+    "pretest": "npm run build:visual-lab",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "typecheck": "tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.30.0",
+    "@modernrelay/notebook": "0.3.0",
+    "@modernrelay/omnigraph": "0.8.0",
+    "@modernrelay/omnigraph-mcp": "0.8.0",
+    "lightweight-charts": "5.2.0",
+    "motion": "12.43.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.3.0",
+    "@rspack/cli": "2.1.8",
+    "@rspack/core": "2.1.8",
+    "tsx": "4.20.5",
+    "typescript": "5.9.2"
+  }
+}

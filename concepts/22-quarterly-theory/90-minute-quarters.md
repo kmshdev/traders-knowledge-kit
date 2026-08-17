@@ -90,4 +90,4 @@ M5 / M15. Within a 90-min window, ~18 M5 candles or ~6 M15 candles cover the ful
 
 ## Citations
 
-- `ICT-2023-QUARTERLY-THEORY`.
+- `ICT-2023-QUARTERLY-THEORY` — Quarterly Theory taught publicly (yearly / monthly / weekly / daily / 90-min quarters).

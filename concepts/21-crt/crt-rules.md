@@ -97,4 +97,5 @@ H1+.
 
 ## Citations
 
-- `ROMEO-2024-CRT`, `TTRADES-CRT-EXPLAINER`.
+- `ROMEO-2024-CRT` — Romeo's Candle Range Theory primary thread.
+- `TTRADES-CRT-EXPLAINER` — TTrades CRT explainer video(s).

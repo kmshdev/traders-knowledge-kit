@@ -71,7 +71,7 @@
 - Document sections: **2607**
 - Documents with sections: **238**
 - Documents without sections: **0**
-- Preserved Markdown bytes: **1030580**
+- Preserved Markdown bytes: **1030973**
 
 ## Citation evidence coverage
 
